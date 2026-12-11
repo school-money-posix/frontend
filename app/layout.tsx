@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
+import { AuthGuard } from "@/components/auth-guard";
+import { LoadingScreen } from "@/components/loading-screen";
 import { ThemeProvider } from "@/components/theme-provider";
+import { UserProvider } from "@/contexts/userContext";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({
@@ -37,7 +41,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <UserProvider>
+            <Suspense fallback={<LoadingScreen />}>
+              <AuthGuard>{children}</AuthGuard>
+            </Suspense>
+          </UserProvider>
         </ThemeProvider>
       </body>
     </html>
