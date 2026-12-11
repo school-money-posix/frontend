@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, use, useState } from "react";
+import { createContext, use, useEffect, useState } from "react";
 import type { LoginForm, SignupForm } from "@/types/auth/forms";
 import type { User } from "@/types/user";
 
 type UserContextValue = {
   user: User | null;
+  isLoading: boolean;
   login: (form: LoginForm) => Promise<User>;
   signup: (form: SignupForm) => Promise<User>;
   protectedFetch: typeof protectedFetch;
@@ -45,6 +46,15 @@ async function protectedFetch(
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    protectedFetch("/api/users/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
+      .then(setUser)
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const login = async (form: LoginForm) => {
     const res = await fetch("/auth/login", {
@@ -77,7 +87,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <UserContext value={{ user, login, signup, protectedFetch }}>
+    <UserContext value={{ user, isLoading, login, signup, protectedFetch }}>
       {children}
     </UserContext>
   );

@@ -54,6 +54,47 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme {
+  --animate-coin-drop: coin-drop 1.6s ease-in infinite;
+  --animate-piggy-gulp: piggy-gulp 1.6s ease-out infinite;
+
+  @keyframes coin-drop {
+    0% {
+      transform: translateY(-36px) rotateY(0deg);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(8px) rotateY(360deg);
+      opacity: 1;
+    }
+    60%,
+    100% {
+      transform: translateY(22px) rotateY(360deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes piggy-gulp {
+    0%,
+    55% {
+      transform: scale(1);
+    }
+    63% {
+      transform: scale(1.08, 0.92);
+    }
+    73% {
+      transform: scale(0.96, 1.05);
+    }
+    83%,
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.004 285.823);

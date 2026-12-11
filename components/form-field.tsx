@@ -38,7 +38,7 @@ export function FormField({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={isVisible ? "Ukryj hasło" : "Pokaż hasło"}
+            aria-label={isVisible ? "Hide password" : "Show password"}
             onClick={() => setIsVisible(!isVisible)}
             className="absolute top-0 right-0 text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"
           >

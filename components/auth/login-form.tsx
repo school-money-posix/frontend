@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
@@ -10,11 +9,9 @@ import { loginSchema, type LoginForm as LoginValues } from "@/types/auth/forms";
 
 export function LoginForm() {
   const { login } = useUser();
-  const router = useRouter();
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -26,14 +23,12 @@ export function LoginForm() {
   const onSubmit = async (values: LoginValues) => {
     try {
       await login(values);
-      reset();
-      router.push("/");
     } catch (error) {
       const isInvalid = error instanceof Response && error.status === 401;
       setError("root", {
         message: isInvalid
-          ? "Nieprawidłowy e-mail lub hasło"
-          : "Coś poszło nie tak. Spróbuj ponownie.",
+          ? "Invalid email or password"
+          : "Something went wrong. Please try again.",
       });
     }
   };
@@ -47,14 +42,14 @@ export function LoginForm() {
     >
       <div className="flex flex-col gap-4">
         <FormField
-          label="E-mail"
+          label="Email"
           type="email"
           autoComplete="email"
           error={errors.email?.message}
           {...register("email")}
         />
         <FormField
-          label="Hasło"
+          label="Password"
           type="password"
           autoComplete="current-password"
           error={errors.password?.message}
@@ -67,7 +62,7 @@ export function LoginForm() {
         </p>
       )}
       <Button type="submit" disabled={isSubmitting}>
-        Zaloguj się
+        Log in
       </Button>
     </form>
   );

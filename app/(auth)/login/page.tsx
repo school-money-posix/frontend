@@ -3,17 +3,17 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
-  title: "Zaloguj się · SchoolMoney",
+  title: "Log in · SchoolMoney",
 };
 
 export default function LoginPage() {
   return (
     <AuthCard
-      title="Zaloguj się"
-      description="Wpisz e-mail i hasło, aby przejść do swoich klas i zbiórek."
+      title="Log in"
+      description="Enter your email and password to get to your classes and fundraisers."
       footer={{
-        text: "Nie masz konta?",
-        linkText: "Zarejestruj się",
+        text: "Don't have an account?",
+        linkText: "Sign up",
         href: "/signup",
       }}
     >
