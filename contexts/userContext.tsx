@@ -49,7 +49,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    protectedFetch("/api/users/me")
+    protectedFetch("/api/user/me")
       .then((res) => (res.ok ? res.json() : null))
       .catch(() => null)
       .then(setUser)
