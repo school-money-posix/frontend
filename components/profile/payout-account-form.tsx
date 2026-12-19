@@ -46,6 +46,11 @@ export function PayoutAccountForm({ user }: { user: User }) {
     }
   };
 
+  const handleCancel = () => {
+    reset();
+    setIsEditing(false);
+  };
+
   return (
     <form
       method="post"
@@ -67,17 +72,22 @@ export function PayoutAccountForm({ user }: { user: User }) {
         </p>
       )}
       {isEditing ? (
-        <Button
-          key="save"
-          type="submit"
-          disabled={isSubmitting}
-          className="self-end px-4"
-        >
-          Zapisz rachunek
-        </Button>
+        <div className="flex gap-2 self-end">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSubmitting}
+            onClick={handleCancel}
+            className="px-4"
+          >
+            Anuluj
+          </Button>
+          <Button type="submit" disabled={isSubmitting} className="px-4">
+            Zapisz rachunek
+          </Button>
+        </div>
       ) : (
         <Button
-          key="edit"
           type="button"
           variant="outline"
           onClick={() => setIsEditing(true)}
