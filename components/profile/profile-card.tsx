@@ -22,7 +22,7 @@ export function ProfileCard({
         </CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent className="gap-4">{children}</CardContent>
     </Card>
   );
 }

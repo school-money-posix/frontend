@@ -1,5 +1,6 @@
 "use client";
 
+import { AvatarUpload } from "@/components/profile/avatar-upload";
 import { PersonalDataForm } from "@/components/profile/personal-data-form";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { useUser } from "@/contexts/userContext";
@@ -27,6 +28,7 @@ export function ProfileView() {
           title="Dane osobowe"
           description="Te dane widzą rodzice z klas Twoich dzieci."
         >
+          <AvatarUpload user={user} />
           <PersonalDataForm user={user} />
         </ProfileCard>
         <div className="flex flex-col gap-6">

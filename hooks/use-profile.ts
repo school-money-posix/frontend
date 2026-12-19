@@ -4,8 +4,12 @@ import type { PersonalDataForm } from "@/types/user/forms";
 export function useProfile() {
   const { protectedFetch, setUser } = useUser();
 
-  const request = async (path: string, init: RequestInit) => {
-    const res = await protectedFetch(path, init);
+  const request = async (method: string, path: string, body?: object) => {
+    const res = await protectedFetch(`/api/user/me${path}`, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
     if (res.status === 401) {
       setUser(null);
     }
@@ -15,14 +19,38 @@ export function useProfile() {
     return res;
   };
 
-  const updatePersonalData = async (form: PersonalDataForm) => {
-    const res = await request("/api/user/me", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
+  const reloadUser = async () => {
+    const res = await request("GET", "");
     setUser(await res.json());
   };
 
-  return { updatePersonalData };
+  const updatePersonalData = async (form: PersonalDataForm) => {
+    const res = await request("PUT", "", form);
+    setUser(await res.json());
+  };
+
+  const uploadAvatar = async (file: File) => {
+    const res = await request("POST", "/avatar/upload-url", {
+      contentType: file.type,
+      size: file.size,
+    });
+    const { uploadUrl } = await res.json();
+    const upload = await fetch(uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    if (!upload.ok) {
+      throw upload;
+    }
+    await request("POST", "/avatar/uploaded");
+    await reloadUser();
+  };
+
+  const deleteAvatar = async () => {
+    await request("DELETE", "/avatar");
+    await reloadUser();
+  };
+
+  return { updatePersonalData, uploadAvatar, deleteAvatar };
 }
