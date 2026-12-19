@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { createPasswordSchema } from "@/types/auth/forms";
 
 export const personalDataSchema = z.object({
   firstName: z.string().trim().min(1, "Podaj imię"),
@@ -36,3 +37,19 @@ export const payoutAccountSchema = z.object({
 });
 
 export type PayoutAccountForm = z.infer<typeof payoutAccountSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Podaj obecne hasło"),
+    newPassword: createPasswordSchema({
+      tooShort: "Hasło musi mieć co najmniej 8 znaków",
+      tooLong: "Hasło jest za długie",
+    }),
+    confirmPassword: z.string().min(1, "Powtórz nowe hasło"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    error: "Hasła nie są takie same",
+    path: ["confirmPassword"],
+  });
+
+export type ChangePasswordForm = z.infer<typeof changePasswordSchema>;

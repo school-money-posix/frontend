@@ -1,5 +1,9 @@
 import { useUser } from "@/contexts/userContext";
-import type { PayoutAccountForm, PersonalDataForm } from "@/types/user/forms";
+import type {
+  ChangePasswordForm,
+  PayoutAccountForm,
+  PersonalDataForm,
+} from "@/types/user/forms";
 
 export function useProfile() {
   const { protectedFetch, setUser } = useUser();
@@ -57,10 +61,18 @@ export function useProfile() {
     setUser(await res.json());
   };
 
+  const changePassword = async ({
+    currentPassword,
+    newPassword,
+  }: ChangePasswordForm) => {
+    await request("PUT", "/password", { currentPassword, newPassword });
+  };
+
   return {
     updatePersonalData,
     uploadAvatar,
     deleteAvatar,
     updatePayoutAccount,
+    changePassword,
   };
 }

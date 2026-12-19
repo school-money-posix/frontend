@@ -1,6 +1,7 @@
 "use client";
 
 import { AvatarUpload } from "@/components/profile/avatar-upload";
+import { PasswordForm } from "@/components/profile/password-form";
 import { PayoutAccountForm } from "@/components/profile/payout-account-form";
 import { PersonalDataForm } from "@/components/profile/personal-data-form";
 import { ProfileCard } from "@/components/profile/profile-card";
@@ -39,7 +40,9 @@ export function ProfileView() {
           >
             <PayoutAccountForm user={user} />
           </ProfileCard>
-          <ProfileCard title="Zmiana hasła" />
+          <ProfileCard title="Zmiana hasła">
+            <PasswordForm />
+          </ProfileCard>
         </div>
       </div>
     </main>
