@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthGuard } from "@/components/auth-guard";
 import { LoadingScreen } from "@/components/loading-screen";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import { UserProvider } from "@/contexts/userContext";
 import { cn } from "@/lib/utils";
 
@@ -35,17 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider attribute="class" forcedTheme="light">
           <UserProvider>
             <Suspense fallback={<LoadingScreen />}>
               <AuthGuard>{children}</AuthGuard>
             </Suspense>
           </UserProvider>
+          <Toaster theme="light" />
         </ThemeProvider>
       </body>
     </html>

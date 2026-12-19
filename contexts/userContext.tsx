@@ -7,6 +7,7 @@ import type { User } from "@/types/user";
 type UserContextValue = {
   user: User | null;
   isLoading: boolean;
+  setUser: (user: User | null) => void;
   login: (form: LoginForm) => Promise<User>;
   signup: (form: SignupForm) => Promise<User>;
   protectedFetch: typeof protectedFetch;
@@ -49,7 +50,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    protectedFetch("/api/users/me")
+    protectedFetch("/api/user/me")
       .then((res) => (res.ok ? res.json() : null))
       .catch(() => null)
       .then(setUser)
@@ -87,7 +88,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <UserContext value={{ user, isLoading, login, signup, protectedFetch }}>
+    <UserContext
+      value={{ user, isLoading, setUser, login, signup, protectedFetch }}
+    >
       {children}
     </UserContext>
   );

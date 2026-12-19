@@ -2,13 +2,22 @@ import * as z from "zod";
 
 const MAX_PASSWORD_BYTES = 72;
 
-export const passwordSchema = z
-  .string()
-  .min(8, "Password must be at least 8 characters")
-  .refine(
-    (v) => new TextEncoder().encode(v).length <= MAX_PASSWORD_BYTES,
-    "Password is too long",
-  );
+export const createPasswordSchema = (messages: {
+  tooShort: string;
+  tooLong: string;
+}) =>
+  z
+    .string()
+    .min(8, messages.tooShort)
+    .refine(
+      (v) => new TextEncoder().encode(v).length <= MAX_PASSWORD_BYTES,
+      messages.tooLong,
+    );
+
+export const passwordSchema = createPasswordSchema({
+  tooShort: "Password must be at least 8 characters",
+  tooLong: "Password is too long",
+});
 
 export const signupSchema = z
   .object({
