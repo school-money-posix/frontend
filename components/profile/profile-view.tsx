@@ -17,7 +17,7 @@ export function ProfileView() {
   return (
     <main
       lang="pl"
-      className="flex flex-1 flex-col gap-6 p-6 md:px-10 md:py-8"
+      className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8"
     >
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Profil</h1>

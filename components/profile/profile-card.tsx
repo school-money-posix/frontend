@@ -15,7 +15,7 @@ export function ProfileCard({
   description?: string;
 }>) {
   return (
-    <Card className="gap-4">
+    <Card className="gap-4 max-md:[--card-spacing:--spacing(4)]">
       <CardHeader>
         <CardTitle className="text-lg font-semibold">
           <h2>{title}</h2>
