@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthGuard } from "@/components/auth-guard";
 import { LoadingScreen } from "@/components/loading-screen";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import { UserProvider } from "@/contexts/userContext";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <AuthGuard>{children}</AuthGuard>
             </Suspense>
           </UserProvider>
+          <Toaster theme="light" />
         </ThemeProvider>
       </body>
     </html>

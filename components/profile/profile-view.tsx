@@ -1,6 +1,16 @@
+"use client";
+
+import { PersonalDataForm } from "@/components/profile/personal-data-form";
 import { ProfileCard } from "@/components/profile/profile-card";
+import { useUser } from "@/contexts/userContext";
 
 export function ProfileView() {
+  const { user } = useUser();
+
+  if (!user) {
+    return null;
+  }
+
   return (
     <main
       lang="pl"
@@ -16,7 +26,9 @@ export function ProfileView() {
         <ProfileCard
           title="Dane osobowe"
           description="Te dane widzą rodzice z klas Twoich dzieci."
-        />
+        >
+          <PersonalDataForm user={user} />
+        </ProfileCard>
         <div className="flex flex-col gap-6">
           <ProfileCard
             title="Rachunek do wypłat"
