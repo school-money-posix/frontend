@@ -1,6 +1,7 @@
 "use client";
 
 import { AvatarUpload } from "@/components/profile/avatar-upload";
+import { PayoutAccountForm } from "@/components/profile/payout-account-form";
 import { PersonalDataForm } from "@/components/profile/personal-data-form";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { useUser } from "@/contexts/userContext";
@@ -35,7 +36,9 @@ export function ProfileView() {
           <ProfileCard
             title="Rachunek do wypłat"
             description="Na ten rachunek trafiają przelewy zewnętrzne z Twojego portfela."
-          />
+          >
+            <PayoutAccountForm user={user} />
+          </ProfileCard>
           <ProfileCard title="Zmiana hasła" />
         </div>
       </div>
