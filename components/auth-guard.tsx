@@ -28,7 +28,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }, [redirectTo, router]);
 
   if (isLoading || redirectTo) {
-    return <LoadingScreen />;
+    return <LoadingScreen className={isAuthPage ? "bg-muted" : undefined} />;
   }
   return children;
 }

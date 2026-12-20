@@ -10,7 +10,7 @@ export default function Home() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-muted p-6">
+    <main className="flex flex-1 flex-col items-center justify-center p-6">
       <div className="flex w-full max-w-100 flex-col gap-5 rounded-xl border bg-card p-8 text-card-foreground shadow-xs">
         <h1 className="text-2xl font-semibold">Hi, {user.firstName}!</h1>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
