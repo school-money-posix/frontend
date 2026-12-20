@@ -15,32 +15,29 @@ export function ProfileView() {
   }
 
   return (
-    <main
-      lang="pl"
-      className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8"
-    >
+    <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Profil</h1>
+        <h1 className="text-2xl font-semibold">Profile</h1>
         <p className="text-sm text-muted-foreground">
-          Zarządzaj swoimi danymi, rachunkiem do wypłat i hasłem.
+          Manage your details, payout account and password.
         </p>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <ProfileCard
-          title="Dane osobowe"
-          description="Te dane widzą rodzice z klas Twoich dzieci."
+          title="Personal details"
+          description="Parents from your children's classes can see these details."
         >
           <AvatarUpload user={user} />
           <PersonalDataForm user={user} />
         </ProfileCard>
         <div className="flex flex-col gap-6">
           <ProfileCard
-            title="Rachunek do wypłat"
-            description="Na ten rachunek trafiają przelewy zewnętrzne z Twojego portfela."
+            title="Payout account"
+            description="External transfers from your wallet go to this account."
           >
             <PayoutAccountForm user={user} />
           </ProfileCard>
-          <ProfileCard title="Zmiana hasła">
+          <ProfileCard title="Change password">
             <PasswordForm />
           </ProfileCard>
         </div>
