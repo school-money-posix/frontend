@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProfileView } from "@/components/profile/profile-view";
 
 export const metadata: Metadata = {
-  title: "Profil · SchoolMoney",
+  title: "Profile · SchoolMoney",
 };
 
 export default function ProfilePage() {

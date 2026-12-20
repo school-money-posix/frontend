@@ -1,10 +1,14 @@
 import { CoinVerticalIcon, PiggyBankIcon } from "@phosphor-icons/react/ssr";
+import { cn } from "@/lib/utils";
 
-export function LoadingScreen() {
+export function LoadingScreen({ className }: { className?: string }) {
   return (
     <main
       role="status"
-      className="flex flex-1 flex-col items-center justify-center gap-3 bg-muted"
+      className={cn(
+        "flex flex-1 flex-col items-center justify-center gap-3",
+        className,
+      )}
     >
       <div className="flex flex-col items-center">
         <CoinVerticalIcon

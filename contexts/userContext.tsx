@@ -10,6 +10,7 @@ type UserContextValue = {
   setUser: (user: User | null) => void;
   login: (form: LoginForm) => Promise<User>;
   signup: (form: SignupForm) => Promise<User>;
+  logout: () => Promise<void>;
   protectedFetch: typeof protectedFetch;
 };
 
@@ -87,9 +88,28 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     return user;
   };
 
+  const logout = async () => {
+    const res = await fetch("/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!res.ok) {
+      throw res;
+    }
+    setUser(null);
+  };
+
   return (
     <UserContext
-      value={{ user, isLoading, setUser, login, signup, protectedFetch }}
+      value={{
+        user,
+        isLoading,
+        setUser,
+        login,
+        signup,
+        logout,
+        protectedFetch,
+      }}
     >
       {children}
     </UserContext>

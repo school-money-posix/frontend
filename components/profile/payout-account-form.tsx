@@ -40,9 +40,9 @@ export function PayoutAccountForm({ user }: { user: User }) {
       await updatePayoutAccount(values);
       reset({ iban: formatIban(values.iban) });
       setIsEditing(false);
-      toast.success("Zapisano rachunek do wypłat");
+      toast.success("Payout account saved");
     } catch {
-      setError("root", { message: "Coś poszło nie tak. Spróbuj ponownie." });
+      setError("root", { message: "Something went wrong. Please try again." });
     }
   };
 
@@ -59,7 +59,7 @@ export function PayoutAccountForm({ user }: { user: User }) {
       className="flex flex-col gap-4"
     >
       <FormField
-        label="Numer rachunku"
+        label="Account number"
         placeholder="PL00 0000 0000 0000 0000 0000 0000"
         autoComplete="off"
         disabled={!isEditing}
@@ -80,10 +80,10 @@ export function PayoutAccountForm({ user }: { user: User }) {
             onClick={handleCancel}
             className="px-4"
           >
-            Anuluj
+            Cancel
           </Button>
           <Button type="submit" disabled={isSubmitting} className="px-4">
-            Zapisz rachunek
+            Save account
           </Button>
         </div>
       ) : (
@@ -93,7 +93,7 @@ export function PayoutAccountForm({ user }: { user: User }) {
           onClick={() => setIsEditing(true)}
           className="self-end px-4"
         >
-          Zmień rachunek
+          Change account
         </Button>
       )}
     </form>

@@ -9,14 +9,10 @@ export function FormField({
   label,
   error,
   type,
-  showPasswordLabel = "Show password",
-  hidePasswordLabel = "Hide password",
   ...props
 }: React.ComponentProps<typeof Input> & {
   label: string;
   error?: string;
-  showPasswordLabel?: string;
-  hidePasswordLabel?: string;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -42,7 +38,7 @@ export function FormField({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={isVisible ? hidePasswordLabel : showPasswordLabel}
+            aria-label={isVisible ? "Hide password" : "Show password"}
             onClick={() => setIsVisible(!isVisible)}
             className="absolute top-0 right-0 text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"
           >

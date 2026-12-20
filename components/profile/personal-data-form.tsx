@@ -31,17 +31,17 @@ export function PersonalDataForm({ user }: { user: User }) {
   const onSubmit = async (values: PersonalDataValues) => {
     try {
       await updatePersonalData(values);
-      toast.success("Zapisano dane osobowe");
+      toast.success("Personal details saved");
     } catch (error) {
       if (error instanceof Response && error.status === 409) {
         setError(
           "email",
-          { message: "Ten adres e-mail jest już zajęty" },
+          { message: "This email is already taken" },
           { shouldFocus: true },
         );
         return;
       }
-      setError("root", { message: "Coś poszło nie tak. Spróbuj ponownie." });
+      setError("root", { message: "Something went wrong. Please try again." });
     }
   };
 
@@ -54,20 +54,20 @@ export function PersonalDataForm({ user }: { user: User }) {
     >
       <div className="flex gap-4">
         <FormField
-          label="Imię"
+          label="First name"
           autoComplete="given-name"
           error={errors.firstName?.message}
           {...register("firstName")}
         />
         <FormField
-          label="Nazwisko"
+          label="Last name"
           autoComplete="family-name"
           error={errors.lastName?.message}
           {...register("lastName")}
         />
       </div>
       <FormField
-        label="E-mail"
+        label="Email"
         type="email"
         autoComplete="email"
         error={errors.email?.message}
@@ -79,7 +79,7 @@ export function PersonalDataForm({ user }: { user: User }) {
         </p>
       )}
       <Button type="submit" disabled={isSubmitting} className="self-end px-4">
-        Zapisz zmiany
+        Save changes
       </Button>
     </form>
   );

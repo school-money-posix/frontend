@@ -8,11 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
 import { changePasswordSchema, type ChangePasswordForm } from "@/types/user/forms";
 
-const toggleLabels = {
-  showPasswordLabel: "Pokaż hasło",
-  hidePasswordLabel: "Ukryj hasło",
-};
-
 export function PasswordForm() {
   const { changePassword } = useProfile();
   const {
@@ -30,17 +25,17 @@ export function PasswordForm() {
     try {
       await changePassword(values);
       reset();
-      toast.success("Zmieniono hasło");
+      toast.success("Password changed");
     } catch (error) {
       if (error instanceof Response && error.status === 403) {
         setError(
           "currentPassword",
-          { message: "Obecne hasło jest nieprawidłowe" },
+          { message: "Current password is incorrect" },
           { shouldFocus: true },
         );
         return;
       }
-      setError("root", { message: "Coś poszło nie tak. Spróbuj ponownie." });
+      setError("root", { message: "Something went wrong. Please try again." });
     }
   };
 
@@ -52,27 +47,24 @@ export function PasswordForm() {
       className="flex flex-col gap-4"
     >
       <FormField
-        label="Obecne hasło"
+        label="Current password"
         type="password"
         autoComplete="current-password"
         error={errors.currentPassword?.message}
-        {...toggleLabels}
         {...register("currentPassword")}
       />
       <FormField
-        label="Nowe hasło"
+        label="New password"
         type="password"
         autoComplete="new-password"
         error={errors.newPassword?.message}
-        {...toggleLabels}
         {...register("newPassword", { deps: "confirmPassword" })}
       />
       <FormField
-        label="Powtórz nowe hasło"
+        label="Confirm new password"
         type="password"
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
-        {...toggleLabels}
         {...register("confirmPassword")}
       />
       {errors.root && (
@@ -86,7 +78,7 @@ export function PasswordForm() {
         disabled={isSubmitting}
         className="self-end px-4"
       >
-        Zmień hasło
+        Change password
       </Button>
     </form>
   );

@@ -22,7 +22,7 @@ export function AvatarUpload({ user }: { user: User }) {
       await action();
       toast.success(successMessage);
     } catch {
-      setError("Coś poszło nie tak. Spróbuj ponownie.");
+      setError("Something went wrong. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -39,7 +39,7 @@ export function AvatarUpload({ user }: { user: User }) {
       setError(result.error.issues[0].message);
       return;
     }
-    save(() => uploadAvatar(file), "Zmieniono zdjęcie");
+    save(() => uploadAvatar(file), "Photo changed");
   };
 
   return (
@@ -61,22 +61,22 @@ export function AvatarUpload({ user }: { user: User }) {
             onClick={() => inputRef.current?.click()}
           >
             <UploadSimpleIcon />
-            Zmień zdjęcie
+            Change photo
           </Button>
           {user.avatarUrl && (
             <Button
               variant="ghost"
               size="sm"
               disabled={isSaving}
-              onClick={() => save(deleteAvatar, "Usunięto zdjęcie")}
+              onClick={() => save(deleteAvatar, "Photo removed")}
             >
               <TrashIcon />
-              Usuń zdjęcie
+              Remove photo
             </Button>
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          JPG lub PNG, maks. 1 MB
+          JPG or PNG, max. 1 MB
         </p>
         {error && (
           <p role="alert" className="text-sm text-destructive">
