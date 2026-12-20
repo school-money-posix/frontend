@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
-import { formatIban } from "@/lib/iban";
+import { formatIban, formatIbanInput } from "@/lib/iban";
 import type { User } from "@/types/user";
 import {
   payoutAccountSchema,
@@ -16,7 +16,8 @@ import {
 
 export function PayoutAccountForm({ user }: { user: User }) {
   const { updatePayoutAccount } = useProfile();
-  const [isEditing, setIsEditing] = useState(false);
+  const [isChanging, setIsChanging] = useState(false);
+  const isEditing = isChanging || !user.payoutIban;
   const {
     register,
     handleSubmit,
@@ -28,18 +29,28 @@ export function PayoutAccountForm({ user }: { user: User }) {
     resolver: zodResolver(payoutAccountSchema),
     values: { iban: formatIban(user.payoutIban ?? "") },
   });
+  const ibanField = register("iban");
 
   useEffect(() => {
-    if (isEditing) {
+    if (isChanging) {
       setFocus("iban");
     }
-  }, [isEditing, setFocus]);
+  }, [isChanging, setFocus]);
+
+  const handleIbanChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const textBeforeCaret = input.value.slice(0, input.selectionStart!);
+    const caret = formatIbanInput(textBeforeCaret).length;
+    input.value = formatIbanInput(input.value);
+    input.setSelectionRange(caret, caret);
+    return ibanField.onChange(event);
+  };
 
   const onSubmit = async (values: PayoutAccountValues) => {
     try {
       await updatePayoutAccount(values);
       reset({ iban: formatIban(values.iban) });
-      setIsEditing(false);
+      setIsChanging(false);
       toast.success("Payout account saved");
     } catch {
       setError("root", { message: "Something went wrong. Please try again." });
@@ -48,7 +59,7 @@ export function PayoutAccountForm({ user }: { user: User }) {
 
   const handleCancel = () => {
     reset();
-    setIsEditing(false);
+    setIsChanging(false);
   };
 
   return (
@@ -64,7 +75,8 @@ export function PayoutAccountForm({ user }: { user: User }) {
         autoComplete="off"
         disabled={!isEditing}
         error={errors.iban?.message}
-        {...register("iban")}
+        {...ibanField}
+        onChange={handleIbanChange}
       />
       {errors.root && (
         <p role="alert" className="text-sm text-destructive">
@@ -73,15 +85,17 @@ export function PayoutAccountForm({ user }: { user: User }) {
       )}
       {isEditing ? (
         <div className="flex gap-2 self-end">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSubmitting}
-            onClick={handleCancel}
-            className="px-4"
-          >
-            Cancel
-          </Button>
+          {isChanging && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={handleCancel}
+              className="px-4"
+            >
+              Cancel
+            </Button>
+          )}
           <Button type="submit" disabled={isSubmitting} className="px-4">
             Save account
           </Button>
@@ -90,7 +104,7 @@ export function PayoutAccountForm({ user }: { user: User }) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => setIsEditing(true)}
+          onClick={() => setIsChanging(true)}
           className="self-end px-4"
         >
           Change account

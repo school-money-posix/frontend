@@ -1,32 +1,29 @@
-"use client";
-
 import { TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
-import { useProfile } from "@/hooks/use-profile";
 import type { User } from "@/types/user";
-import { avatarSchema, avatarTypes } from "@/types/user/forms";
+import {
+  avatarSchema,
+  avatarTypes,
+  type AvatarChange,
+} from "@/types/user/forms";
 
-export function AvatarUpload({ user }: { user: User }) {
-  const { uploadAvatar, deleteAvatar } = useProfile();
+export function AvatarUpload({
+  user,
+  avatar,
+  disabled,
+  onChange,
+}: {
+  user: User;
+  avatar?: AvatarChange;
+  disabled: boolean;
+  onChange: (change?: AvatarChange) => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const save = async (action: () => Promise<void>, successMessage: string) => {
-    setError(null);
-    setIsSaving(true);
-    try {
-      await action();
-      toast.success(successMessage);
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const avatarUrl =
+    avatar === undefined ? user.avatarUrl : (avatar?.previewUrl ?? null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -39,12 +36,18 @@ export function AvatarUpload({ user }: { user: User }) {
       setError(result.error.issues[0].message);
       return;
     }
-    save(() => uploadAvatar(file), "Photo changed");
+    setError(null);
+    onChange({ file, previewUrl: URL.createObjectURL(file) });
+  };
+
+  const handleRemove = () => {
+    setError(null);
+    onChange(user.avatarUrl ? null : undefined);
   };
 
   return (
     <div className="flex items-center gap-4">
-      <UserAvatar user={user} size="xl" />
+      <UserAvatar user={{ ...user, avatarUrl }} size="xl" />
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap gap-2">
           <input
@@ -55,20 +58,22 @@ export function AvatarUpload({ user }: { user: User }) {
             className="hidden"
           />
           <Button
+            type="button"
             variant="outline"
             size="sm"
-            disabled={isSaving}
+            disabled={disabled}
             onClick={() => inputRef.current?.click()}
           >
             <UploadSimpleIcon />
             Change photo
           </Button>
-          {user.avatarUrl && (
+          {avatarUrl && (
             <Button
+              type="button"
               variant="ghost"
               size="sm"
-              disabled={isSaving}
-              onClick={() => save(deleteAvatar, "Photo removed")}
+              disabled={disabled}
+              onClick={handleRemove}
             >
               <TrashIcon />
               Remove photo
