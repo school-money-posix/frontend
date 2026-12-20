@@ -1,19 +1,23 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
+import { AvatarUpload } from "@/components/profile/avatar-upload";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
 import type { User } from "@/types/user";
 import {
   personalDataSchema,
+  type AvatarChange,
   type PersonalDataForm as PersonalDataValues,
 } from "@/types/user/forms";
 
 export function PersonalDataForm({ user }: { user: User }) {
-  const { updatePersonalData } = useProfile();
+  const { updatePersonalData, uploadAvatar, deleteAvatar } = useProfile();
+  const [avatar, setAvatar] = useState<AvatarChange>();
   const {
     register,
     handleSubmit,
@@ -28,10 +32,26 @@ export function PersonalDataForm({ user }: { user: User }) {
     },
   });
 
+  const changeAvatar = (change?: AvatarChange) => {
+    if (avatar) {
+      URL.revokeObjectURL(avatar.previewUrl);
+    }
+    setAvatar(change);
+  };
+
+  const saveAvatar = async () => {
+    if (avatar) {
+      await uploadAvatar(avatar.file);
+    }
+    if (avatar === null) {
+      await deleteAvatar();
+    }
+    changeAvatar();
+  };
+
   const onSubmit = async (values: PersonalDataValues) => {
     try {
       await updatePersonalData(values);
-      toast.success("Personal details saved");
     } catch (error) {
       if (error instanceof Response && error.status === 409) {
         setError(
@@ -42,6 +62,15 @@ export function PersonalDataForm({ user }: { user: User }) {
         return;
       }
       setError("root", { message: "Something went wrong. Please try again." });
+      return;
+    }
+    try {
+      await saveAvatar();
+      toast.success("Personal details saved");
+    } catch {
+      setError("root", {
+        message: "Your details were saved, but the photo was not. Please try again.",
+      });
     }
   };
 
@@ -52,6 +81,12 @@ export function PersonalDataForm({ user }: { user: User }) {
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <AvatarUpload
+        user={user}
+        avatar={avatar}
+        disabled={isSubmitting}
+        onChange={changeAvatar}
+      />
       <div className="flex gap-4">
         <FormField
           label="First name"

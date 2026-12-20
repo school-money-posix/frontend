@@ -1,4 +1,5 @@
 import { useUser } from "@/contexts/userContext";
+import { useRequest } from "@/hooks/use-request";
 import type {
   ChangePasswordForm,
   PayoutAccountForm,
@@ -6,35 +7,21 @@ import type {
 } from "@/types/user/forms";
 
 export function useProfile() {
-  const { protectedFetch, setUser } = useUser();
-
-  const request = async (method: string, path: string, body?: object) => {
-    const res = await protectedFetch(`/api/user/me${path}`, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (res.status === 401) {
-      setUser(null);
-    }
-    if (!res.ok) {
-      throw res;
-    }
-    return res;
-  };
+  const { setUser } = useUser();
+  const request = useRequest();
 
   const reloadUser = async () => {
-    const res = await request("GET", "");
+    const res = await request("GET", "/user/me");
     setUser(await res.json());
   };
 
   const updatePersonalData = async (form: PersonalDataForm) => {
-    const res = await request("PUT", "", form);
+    const res = await request("PUT", "/user/me", form);
     setUser(await res.json());
   };
 
   const uploadAvatar = async (file: File) => {
-    const res = await request("POST", "/avatar/upload-url", {
+    const res = await request("POST", "/user/me/avatar/upload-url", {
       contentType: file.type,
       size: file.size,
     });
@@ -47,17 +34,17 @@ export function useProfile() {
     if (!upload.ok) {
       throw upload;
     }
-    await request("POST", "/avatar/uploaded");
+    await request("POST", "/user/me/avatar/uploaded");
     await reloadUser();
   };
 
   const deleteAvatar = async () => {
-    await request("DELETE", "/avatar");
+    await request("DELETE", "/user/me/avatar");
     await reloadUser();
   };
 
   const updatePayoutAccount = async (form: PayoutAccountForm) => {
-    const res = await request("PUT", "/payout-account", form);
+    const res = await request("PUT", "/user/me/payout-account", form);
     setUser(await res.json());
   };
 
@@ -65,7 +52,7 @@ export function useProfile() {
     currentPassword,
     newPassword,
   }: ChangePasswordForm) => {
-    await request("PUT", "/password", { currentPassword, newPassword });
+    await request("PUT", "/user/me/password", { currentPassword, newPassword });
   };
 
   return {

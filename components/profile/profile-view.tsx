@@ -1,6 +1,5 @@
 "use client";
 
-import { AvatarUpload } from "@/components/profile/avatar-upload";
 import { PasswordForm } from "@/components/profile/password-form";
 import { PayoutAccountForm } from "@/components/profile/payout-account-form";
 import { PersonalDataForm } from "@/components/profile/personal-data-form";
@@ -27,7 +26,6 @@ export function ProfileView() {
           title="Personal details"
           description="Parents from your children's classes can see these details."
         >
-          <AvatarUpload user={user} />
           <PersonalDataForm user={user} />
         </ProfileCard>
         <div className="flex flex-col gap-6">

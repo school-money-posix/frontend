@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { SidebarNav } from "@/components/sidebar/sidebar-nav";
 import { SidebarUser } from "@/components/sidebar/sidebar-user";
+import { SidebarWallet } from "@/components/sidebar/sidebar-wallet";
 import { useUser } from "@/contexts/userContext";
 
 export function Sidebar() {
@@ -26,6 +27,7 @@ export function Sidebar() {
         </div>
       </div>
       <SidebarNav role={user.role} />
+      {user.role === "user" && <SidebarWallet />}
       <SidebarUser user={user} />
     </aside>
   );
