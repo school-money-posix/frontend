@@ -1,9 +1,13 @@
 "use client";
 
+import { PencilSimpleIcon } from "@phosphor-icons/react";
+import Link from "next/link";
+import { InfoPopover } from "@/components/info-popover";
 import { LoadingScreen } from "@/components/loading-screen";
+import { Button } from "@/components/ui/button";
+import { AccountCard } from "@/components/wallet/account-card";
 import { BalanceCard } from "@/components/wallet/balance-card";
-import { PayoutAccountCard } from "@/components/wallet/payout-account-card";
-import { WalletAccountCard } from "@/components/wallet/wallet-account-card";
+import { TransactionHistory } from "@/components/wallet/transaction-history";
 import { useUser } from "@/contexts/userContext";
 import { useWallet } from "@/contexts/walletContext";
 
@@ -28,11 +32,33 @@ export function WalletView() {
         </p>
       </header>
       {wallet ? (
-        <div className="grid gap-4 xl:grid-cols-3">
-          <BalanceCard balance={wallet.balance} />
-          <WalletAccountCard iban={wallet.iban} />
-          <PayoutAccountCard user={user} />
-        </div>
+        <>
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[2fr_3fr_3fr]">
+            <BalanceCard balance={wallet.balance} />
+            <AccountCard
+              title="Wallet account number"
+              iban={wallet.iban}
+              action={
+                <InfoPopover>
+                  Send a bank transfer to this number to top up your wallet.
+                </InfoPopover>
+              }
+            />
+            <AccountCard
+              title="External account"
+              iban={user.payoutIban}
+              action={
+                <Button variant="ghost" size="xs" asChild>
+                  <Link href="/profile">
+                    <PencilSimpleIcon />
+                    {user.payoutIban ? "Change" : "Add"}
+                  </Link>
+                </Button>
+              }
+            />
+          </div>
+          <TransactionHistory />
+        </>
       ) : (
         <p role="alert" className="text-sm text-destructive">
           Something went wrong. Please try again.
