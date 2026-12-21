@@ -7,6 +7,7 @@ import { LoadingScreen } from "@/components/loading-screen";
 import { Button } from "@/components/ui/button";
 import { AccountCard } from "@/components/wallet/account-card";
 import { BalanceCard } from "@/components/wallet/balance-card";
+import { TopUpDialog } from "@/components/wallet/top-up-dialog";
 import { TransactionHistory } from "@/components/wallet/transaction-history";
 import { useUser } from "@/contexts/userContext";
 import { useWallet } from "@/contexts/walletContext";
@@ -25,11 +26,18 @@ export function WalletView() {
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Wallet</h1>
-        <p className="text-sm text-muted-foreground">
-          Money for paying into class fundraisers.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">Wallet</h1>
+          <p className="text-sm text-muted-foreground">
+            Money for paying into class fundraisers.
+          </p>
+        </div>
+        {wallet && (
+          <div className="flex gap-2">
+            <TopUpDialog />
+          </div>
+        )}
       </header>
       {wallet ? (
         <>
