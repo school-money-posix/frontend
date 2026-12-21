@@ -1,9 +1,11 @@
+import { AddParentDialog } from "@/components/children/add-parent-dialog";
 import { ChildDialog } from "@/components/children/child-dialog";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardAction,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -56,6 +58,9 @@ export function ChildCard({
           </div>
         </dl>
       </CardContent>
+      <CardFooter className="gap-2">
+        <AddParentDialog child={child} onAdded={onChanged} />
+      </CardFooter>
     </Card>
   );
 }

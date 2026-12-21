@@ -13,3 +13,9 @@ export const childSchema = z.object({
 });
 
 export type ChildForm = z.infer<typeof childSchema>;
+
+export const addParentSchema = z.object({
+  email: z.email("Enter a valid email address"),
+});
+
+export type AddParentForm = z.infer<typeof addParentSchema>;
