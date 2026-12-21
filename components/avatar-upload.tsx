@@ -2,20 +2,20 @@ import { TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
-import type { User } from "@/types/user";
 import {
   avatarSchema,
   avatarTypes,
   type AvatarChange,
-} from "@/types/user/forms";
+} from "@/types/avatar/forms";
+import type { Person } from "@/types/user";
 
 export function AvatarUpload({
-  user,
+  person,
   avatar,
   disabled,
   onChange,
 }: {
-  user: User;
+  person: Person;
   avatar?: AvatarChange;
   disabled: boolean;
   onChange: (change?: AvatarChange) => void;
@@ -23,7 +23,7 @@ export function AvatarUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const avatarUrl =
-    avatar === undefined ? user.avatarUrl : (avatar?.previewUrl ?? null);
+    avatar === undefined ? person.avatarUrl : (avatar?.previewUrl ?? null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -42,12 +42,12 @@ export function AvatarUpload({
 
   const handleRemove = () => {
     setError(null);
-    onChange(user.avatarUrl ? null : undefined);
+    onChange(person.avatarUrl ? null : undefined);
   };
 
   return (
     <div className="flex items-center gap-4">
-      <UserAvatar user={{ ...user, avatarUrl }} size="xl" />
+      <UserAvatar person={{ ...person, avatarUrl }} size="xl" />
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap gap-2">
           <input

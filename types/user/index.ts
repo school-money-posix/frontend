@@ -9,3 +9,5 @@ export type User = {
   payoutIban: string | null;
   role: Role;
 };
+
+export type Person = Pick<User, "firstName" | "lastName" | "avatarUrl">;

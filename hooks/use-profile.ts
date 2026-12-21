@@ -1,4 +1,5 @@
 import { useUser } from "@/contexts/userContext";
+import { useAvatar } from "@/hooks/use-avatar";
 import { useRequest } from "@/hooks/use-request";
 import type {
   ChangePasswordForm,
@@ -9,6 +10,7 @@ import type {
 export function useProfile() {
   const { setUser } = useUser();
   const request = useRequest();
+  const avatar = useAvatar();
 
   const reloadUser = async () => {
     const res = await request("GET", "/user/me");
@@ -21,25 +23,12 @@ export function useProfile() {
   };
 
   const uploadAvatar = async (file: File) => {
-    const res = await request("POST", "/user/me/avatar/upload-url", {
-      contentType: file.type,
-      size: file.size,
-    });
-    const { uploadUrl } = await res.json();
-    const upload = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-    if (!upload.ok) {
-      throw upload;
-    }
-    await request("POST", "/user/me/avatar/uploaded");
+    await avatar.upload("/user/me", file);
     await reloadUser();
   };
 
   const deleteAvatar = async () => {
-    await request("DELETE", "/user/me/avatar");
+    await avatar.remove("/user/me");
     await reloadUser();
   };
 
