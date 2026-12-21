@@ -7,6 +7,7 @@ import { LoadingScreen } from "@/components/loading-screen";
 import { Button } from "@/components/ui/button";
 import { AccountCard } from "@/components/wallet/account-card";
 import { BalanceCard } from "@/components/wallet/balance-card";
+import { ExternalTransferDialog } from "@/components/wallet/external-transfer-dialog";
 import { TopUpDialog } from "@/components/wallet/top-up-dialog";
 import { TransactionHistory } from "@/components/wallet/transaction-history";
 import { useUser } from "@/contexts/userContext";
@@ -34,7 +35,8 @@ export function WalletView() {
           </p>
         </div>
         {wallet && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <ExternalTransferDialog balance={wallet.balance} />
             <TopUpDialog />
           </div>
         )}
