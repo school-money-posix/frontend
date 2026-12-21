@@ -1,6 +1,8 @@
+import { ChildDialog } from "@/components/children/child-dialog";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -9,7 +11,13 @@ import { UserAvatar } from "@/components/user-avatar";
 import { formatDate } from "@/lib/date";
 import type { Child, ChildClass } from "@/types/child";
 
-export function ChildCard({ child }: { child: Child }) {
+export function ChildCard({
+  child,
+  onChanged,
+}: {
+  child: Child;
+  onChanged: () => void;
+}) {
   const parentNames = child.parents
     .map((parent) => `${parent.firstName} ${parent.lastName}`)
     .join(", ");
@@ -30,6 +38,9 @@ export function ChildCard({ child }: { child: Child }) {
             </p>
           </div>
         </div>
+        <CardAction className="self-center">
+          <ChildDialog child={child} onSaved={onChanged} />
+        </CardAction>
       </CardHeader>
       <CardContent>
         <dl className="flex flex-col gap-4">

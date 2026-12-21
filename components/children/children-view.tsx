@@ -26,7 +26,7 @@ export function ChildrenView() {
         <ChildDialog onSaved={reload} />
       </header>
       {children ? (
-        <ChildList items={children} />
+        <ChildList items={children} onChanged={reload} />
       ) : (
         <p role="alert" className="text-sm text-destructive">
           Something went wrong. Please try again.
@@ -36,7 +36,13 @@ export function ChildrenView() {
   );
 }
 
-function ChildList({ items }: { items: Child[] }) {
+function ChildList({
+  items,
+  onChanged,
+}: {
+  items: Child[];
+  onChanged: () => void;
+}) {
   if (items.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -49,7 +55,7 @@ function ChildList({ items }: { items: Child[] }) {
     <ul className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-3">
       {items.map((child) => (
         <li key={child.id}>
-          <ChildCard child={child} />
+          <ChildCard child={child} onChanged={onChanged} />
         </li>
       ))}
     </ul>

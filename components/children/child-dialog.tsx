@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -18,37 +18,63 @@ import {
 } from "@/components/ui/dialog";
 import { useRequest } from "@/hooks/use-request";
 import { getTodayIsoDate } from "@/lib/date";
+import type { Child } from "@/types/child";
 import { childSchema, type ChildForm } from "@/types/child/forms";
 
-export function ChildDialog({ onSaved }: { onSaved: () => void }) {
+export function ChildDialog({
+  child,
+  onSaved,
+}: {
+  child?: Child;
+  onSaved: () => void;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="px-4">
-          <PlusIcon />
-          Add child
-        </Button>
+        {child ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Edit ${child.firstName} ${child.lastName}`}
+            className="text-muted-foreground"
+          >
+            <PencilSimpleIcon />
+          </Button>
+        ) : (
+          <Button className="px-4">
+            <PlusIcon />
+            Add child
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-base">Add child</DialogTitle>
+          <DialogTitle className="text-base">
+            {child ? "Edit child" : "Add child"}
+          </DialogTitle>
           <DialogDescription>
             A child&apos;s details are visible to their parents and their class
             treasurer.
           </DialogDescription>
         </DialogHeader>
-        <ChildFormFields onSaved={onSaved} onClose={() => setIsOpen(false)} />
+        <ChildFormFields
+          child={child}
+          onSaved={onSaved}
+          onClose={() => setIsOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 
 function ChildFormFields({
+  child,
   onSaved,
   onClose,
 }: {
+  child?: Child;
   onSaved: () => void;
   onClose: () => void;
 }) {
@@ -60,14 +86,22 @@ function ChildFormFields({
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(childSchema),
-    defaultValues: { firstName: "", lastName: "", birthDate: "" },
+    defaultValues: {
+      firstName: child?.firstName ?? "",
+      lastName: child?.lastName ?? "",
+      birthDate: child?.birthDate ?? "",
+    },
   });
 
   const onSubmit = async (values: ChildForm) => {
     try {
-      await request("POST", "/children", values);
+      if (child) {
+        await request("PUT", `/children/${child.id}`, values);
+      } else {
+        await request("POST", "/children", values);
+      }
       onSaved();
-      toast.success("Child added");
+      toast.success(child ? "Changes saved" : "Child added");
       onClose();
     } catch {
       setError("root", { message: "Something went wrong. Please try again." });
