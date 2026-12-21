@@ -65,7 +65,7 @@ export function AvatarUpload({
             onClick={() => inputRef.current?.click()}
           >
             <UploadSimpleIcon />
-            Change photo
+            {avatarUrl ? "Change photo" : "Upload photo"}
           </Button>
           {avatarUrl && (
             <Button

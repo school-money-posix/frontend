@@ -3,8 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { AvatarUpload } from "@/components/avatar-upload";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,8 +17,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useAvatar } from "@/hooks/use-avatar";
 import { useRequest } from "@/hooks/use-request";
 import { getTodayIsoDate } from "@/lib/date";
+import type { AvatarChange } from "@/types/avatar/forms";
 import type { Child } from "@/types/child";
 import { childSchema, type ChildForm } from "@/types/child/forms";
 
@@ -79,9 +82,12 @@ function ChildFormFields({
   onClose: () => void;
 }) {
   const request = useRequest();
+  const avatar = useAvatar();
+  const [photo, setPhoto] = useState<AvatarChange>();
   const {
     register,
     handleSubmit,
+    control,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -92,20 +98,56 @@ function ChildFormFields({
       birthDate: child?.birthDate ?? "",
     },
   });
+  const [firstName, lastName] = useWatch({
+    control,
+    name: ["firstName", "lastName"],
+  });
+
+  const changePhoto = (change?: AvatarChange) => {
+    if (photo) {
+      URL.revokeObjectURL(photo.previewUrl);
+    }
+    setPhoto(change);
+  };
+
+  const saveDetails = async (values: ChildForm) => {
+    if (child) {
+      await request("PUT", `/children/${child.id}`, values);
+      return child.id;
+    }
+    const res = await request("POST", "/children", values);
+    const created: Child = await res.json();
+    return created.id;
+  };
+
+  const savePhoto = async (childId: number) => {
+    const ownerPath = `/children/${childId}`;
+    if (photo) {
+      await avatar.upload(ownerPath, photo.file);
+    }
+    if (photo === null) {
+      await avatar.remove(ownerPath);
+    }
+  };
 
   const onSubmit = async (values: ChildForm) => {
+    let childId: number;
     try {
-      if (child) {
-        await request("PUT", `/children/${child.id}`, values);
-      } else {
-        await request("POST", "/children", values);
-      }
-      onSaved();
-      toast.success(child ? "Changes saved" : "Child added");
-      onClose();
+      childId = await saveDetails(values);
     } catch {
       setError("root", { message: "Something went wrong. Please try again." });
+      return;
     }
+    try {
+      await savePhoto(childId);
+      toast.success(child ? "Changes saved" : "Child added");
+    } catch {
+      toast.error(
+        "The child was saved, but the photo was not. Edit the child to try again.",
+      );
+    }
+    onSaved();
+    onClose();
   };
 
   return (
@@ -115,6 +157,12 @@ function ChildFormFields({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <AvatarUpload
+        person={{ firstName, lastName, avatarUrl: child?.avatarUrl ?? null }}
+        avatar={photo}
+        disabled={isSubmitting}
+        onChange={changePhoto}
+      />
       <div className="flex gap-4">
         <FormField
           label="First name"
