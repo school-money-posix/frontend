@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useWallet } from "@/contexts/walletContext";
 import { useRequest } from "@/hooks/use-request";
 import type { TransactionFilter, TransactionPage } from "@/types/wallet";
 
@@ -6,6 +7,7 @@ const PAGE_SIZE = 10;
 
 export function useTransactions(filter: TransactionFilter, page: number) {
   const request = useRequest();
+  const { refreshKey } = useWallet();
   const [data, setData] = useState<TransactionPage | null>(null);
   const [hasError, setHasError] = useState(false);
 
@@ -34,7 +36,7 @@ export function useTransactions(filter: TransactionFilter, page: number) {
     return () => {
       isCurrent = false;
     };
-  }, [request, filter, page]);
+  }, [request, filter, page, refreshKey]);
 
   return {
     transactions: data?.items,
