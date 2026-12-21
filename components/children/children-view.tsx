@@ -1,12 +1,13 @@
 "use client";
 
 import { ChildCard } from "@/components/children/child-card";
+import { ChildDialog } from "@/components/children/child-dialog";
 import { LoadingScreen } from "@/components/loading-screen";
 import { useChildren } from "@/hooks/use-children";
 import type { Child } from "@/types/child";
 
 export function ChildrenView() {
-  const { children, hasError } = useChildren();
+  const { children, hasError, reload } = useChildren();
 
   if (!children && !hasError) {
     return <LoadingScreen />;
@@ -22,6 +23,7 @@ export function ChildrenView() {
             treasurer.
           </p>
         </div>
+        <ChildDialog onSaved={reload} />
       </header>
       {children ? (
         <ChildList items={children} />

@@ -20,6 +20,17 @@ const dateTimeFormat = new Intl.DateTimeFormat("pl-PL", {
   timeZone: "Europe/Warsaw",
 });
 
+const isoDateFormat = new Intl.DateTimeFormat("sv-SE", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "Europe/Warsaw",
+});
+
+export function getTodayIsoDate() {
+  return isoDateFormat.format(new Date());
+}
+
 export function formatDate(date: string) {
   return dateFormat.format(new Date(date));
 }
