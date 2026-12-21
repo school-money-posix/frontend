@@ -4,14 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { AvatarUpload } from "@/components/avatar-upload";
 import { FormField } from "@/components/form-field";
-import { AvatarUpload } from "@/components/profile/avatar-upload";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
+import type { AvatarChange } from "@/types/avatar/forms";
 import type { User } from "@/types/user";
 import {
   personalDataSchema,
-  type AvatarChange,
   type PersonalDataForm as PersonalDataValues,
 } from "@/types/user/forms";
 
@@ -82,7 +82,7 @@ export function PersonalDataForm({ user }: { user: User }) {
       className="flex flex-col gap-4"
     >
       <AvatarUpload
-        user={user}
+        person={user}
         avatar={avatar}
         disabled={isSubmitting}
         onChange={changeAvatar}

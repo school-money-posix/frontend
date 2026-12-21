@@ -18,7 +18,7 @@ export function SidebarUser({ user }: { user: User }) {
 
   return (
     <div className="flex flex-col items-center gap-2 md:flex-row md:p-2">
-      <UserAvatar user={user} />
+      <UserAvatar person={user} />
       <div className="flex min-w-0 flex-1 flex-col max-md:sr-only">
         <span className="truncate text-sm font-medium">
           {user.firstName} {user.lastName}
