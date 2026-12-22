@@ -1,6 +1,7 @@
 "use client";
 
 import { notFound } from "next/navigation";
+import { ChildrenTab } from "@/components/class/children-tab";
 import { ClassHeader } from "@/components/class/class-header";
 import { ComingSoon } from "@/components/class/coming-soon";
 import { LoadingScreen } from "@/components/loading-screen";
@@ -23,7 +24,7 @@ export function ClassView({ classId }: { classId: number }) {
       </p>
     );
   }
-  const { details } = state.data;
+  const { details, children } = state.data;
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
@@ -41,7 +42,7 @@ export function ClassView({ classId }: { classId: number }) {
           <ComingSoon />
         </TabsContent>
         <TabsContent value="children">
-          <ComingSoon />
+          <ChildrenTab items={children} />
         </TabsContent>
       </Tabs>
     </main>
