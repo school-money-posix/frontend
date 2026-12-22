@@ -1,3 +1,4 @@
+import { ArrowCounterClockwiseIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { useResource } from "@/hooks/use-resource";
-import { formatDate } from "@/lib/date";
+import { formatDate, formatDateTime } from "@/lib/date";
+import { cn } from "@/lib/utils";
 import type {
   AdminName,
   AdminUser,
@@ -28,7 +30,7 @@ export function UserDetailsDialog({ user }: { user: AdminUser }) {
           Details
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-base">User details</DialogTitle>
           <DialogDescription className="sr-only">
@@ -59,7 +61,7 @@ function UserDetails({ id }: { id: number }) {
 
   const details = loaded.data;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-h-0 flex-col gap-6">
       <div className="flex items-center gap-3">
         <UserAvatar person={details} size="lg" />
         <div className="flex min-w-0 flex-col gap-1">
@@ -134,6 +136,7 @@ function UserDetails({ id }: { id: number }) {
         title="Block history"
         isEmpty={details.blocks.length === 0}
         empty="Never blocked"
+        isScrollable
       >
         {details.blocks.map((block) => (
           <BlockItem key={block.id} block={block} />
@@ -147,20 +150,34 @@ function Section({
   title,
   isEmpty,
   empty,
+  isScrollable = false,
   children,
 }: {
   title: string;
   isEmpty: boolean;
   empty: string;
+  isScrollable?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section
+      className={cn(
+        "flex flex-col gap-2",
+        isScrollable ? "min-h-0 flex-1" : "shrink-0",
+      )}
+    >
       <h3 className="text-sm font-semibold">{title}</h3>
       {isEmpty ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <ul className="flex flex-col gap-2 text-sm">{children}</ul>
+        <ul
+          className={cn(
+            "flex flex-col gap-2 text-sm",
+            isScrollable && "min-h-0 overflow-y-auto",
+          )}
+        >
+          {children}
+        </ul>
       )}
     </section>
   );
@@ -171,30 +188,37 @@ function adminName(admin: AdminName) {
 }
 
 function BlockItem({ block }: { block: BlockRecord }) {
-  const isActive = block.unblockedAt === null;
-
   return (
-    <li className="flex flex-col gap-2 rounded-lg border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">
-          Blocked {formatDate(block.blockedAt)} by {adminName(block.blockedBy)}
-        </span>
-        {isActive && <Badge variant="destructive">Active</Badge>}
-      </div>
-      <p className="text-muted-foreground wrap-anywhere">{block.reason}</p>
+    <li className="flex shrink-0 flex-col gap-2 rounded-lg border p-3">
       {block.unblockedAt && (
-        <div className="flex flex-col gap-1 border-t pt-2">
-          <span className="font-medium">
-            Unblocked {formatDate(block.unblockedAt)}
+        <div className="flex flex-col gap-1 border-b pb-2">
+          <span className="flex items-center gap-2 font-medium text-primary">
+            <ArrowCounterClockwiseIcon className="size-4 shrink-0" />
+            Unblocked {formatDateTime(block.unblockedAt)}
             {block.unblockedBy && ` by ${adminName(block.unblockedBy)}`}
           </span>
           {block.unblockReason && (
-            <p className="text-muted-foreground wrap-anywhere">
+            <p className="pl-6 text-muted-foreground wrap-anywhere">
               {block.unblockReason}
             </p>
           )}
         </div>
       )}
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-2 font-medium text-destructive">
+            <ProhibitIcon className="size-4 shrink-0" />
+            Blocked {formatDateTime(block.blockedAt)} by{" "}
+            {adminName(block.blockedBy)}
+          </span>
+          {block.unblockedAt === null && (
+            <Badge variant="destructive">Active</Badge>
+          )}
+        </div>
+        <p className="pl-6 text-muted-foreground wrap-anywhere">
+          {block.reason}
+        </p>
+      </div>
     </li>
   );
 }
