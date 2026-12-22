@@ -1,0 +1,97 @@
+import { ProhibitIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useRequest } from "@/hooks/use-request";
+import type { ClassChild } from "@/types/class";
+
+export function RemoveChildDialog({
+  classId,
+  classTitle,
+  child,
+  onRemoved,
+}: {
+  classId: number;
+  classTitle: string;
+  child: ClassChild;
+  onRemoved: () => void;
+}) {
+  const request = useRequest();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  const remove = async () => {
+    setIsRemoving(true);
+    setHasError(false);
+    try {
+      await request("DELETE", `/classes/${classId}/children/${child.id}`);
+    } catch {
+      setHasError(true);
+      setIsRemoving(false);
+      return;
+    }
+    toast.success(`${child.firstName} was removed from the class`);
+    setIsOpen(false);
+    onRemoved();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`Remove ${child.firstName} ${child.lastName}`}
+        >
+          <ProhibitIcon />
+          Remove
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="text-base">Remove from class</DialogTitle>
+          <DialogDescription>
+            Remove {child.firstName} {child.lastName} from class {classTitle}?
+            Money already paid for {child.firstName} in the class fundraisers
+            will be returned to the payers.
+          </DialogDescription>
+        </DialogHeader>
+        {hasError && (
+          <p role="alert" className="text-sm text-destructive">
+            Something went wrong. Please try again.
+          </p>
+        )}
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isRemoving}
+            onClick={() => setIsOpen(false)}
+            className="px-4"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isRemoving}
+            onClick={remove}
+            className="px-4"
+          >
+            Remove
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

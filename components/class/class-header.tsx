@@ -1,0 +1,36 @@
+import { PlusIcon } from "@phosphor-icons/react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import type { ClassDetails } from "@/types/class";
+
+export function ClassHeader({ details }: { details: ClassDetails }) {
+  const treasurer = details.isTreasurer
+    ? "you are the treasurer"
+    : `treasurer: ${details.treasurer.firstName} ${details.treasurer.lastName}`;
+
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-1">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+          <Link href="/classes" className="hover:underline">
+            Classes
+          </Link>
+          <span aria-hidden> / </span>
+          <span>{details.name}</span>
+        </nav>
+        <h1 className="text-2xl font-semibold">Class {details.name}</h1>
+        <p className="text-sm text-muted-foreground">
+          {details.school} · {treasurer}
+        </p>
+      </div>
+      {details.isTreasurer && (
+        <Button asChild className="px-4">
+          <Link href={`/classes/${details.id}/fundraisers/new`}>
+            <PlusIcon />
+            Create fundraiser
+          </Link>
+        </Button>
+      )}
+    </header>
+  );
+}
