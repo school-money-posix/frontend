@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClass } from "@/hooks/use-class";
 
 export function ClassView({ classId }: { classId: number }) {
-  const { state } = useClass(classId);
+  const { state, reload } = useClass(classId);
 
   if (!state) {
     return <LoadingScreen />;
@@ -42,7 +42,13 @@ export function ClassView({ classId }: { classId: number }) {
           <ComingSoon />
         </TabsContent>
         <TabsContent value="children">
-          <ChildrenTab items={children} />
+          <ChildrenTab
+            items={children}
+            classId={details.id}
+            classTitle={details.name}
+            isTreasurer={details.isTreasurer}
+            onChanged={reload}
+          />
         </TabsContent>
       </Tabs>
     </main>

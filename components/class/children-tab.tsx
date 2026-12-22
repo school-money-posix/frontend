@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RemoveChildDialog } from "@/components/class/remove-child-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -15,7 +16,19 @@ import type { ClassChild } from "@/types/class";
 
 const INITIAL_COUNT = 6;
 
-export function ChildrenTab({ items }: { items: ClassChild[] }) {
+export function ChildrenTab({
+  items,
+  classId,
+  classTitle,
+  isTreasurer,
+  onChanged,
+}: {
+  items: ClassChild[];
+  classId: number;
+  classTitle: string;
+  isTreasurer: boolean;
+  onChanged: () => void;
+}) {
   const [showAll, setShowAll] = useState(false);
 
   if (items.length === 0) {
@@ -41,9 +54,14 @@ export function ChildrenTab({ items }: { items: ClassChild[] }) {
               <TableHead className="h-8 text-muted-foreground max-md:hidden">
                 Parents
               </TableHead>
-              <TableHead className="h-8 pr-4 text-muted-foreground">
+              <TableHead className="h-8 text-muted-foreground">
                 In class since
               </TableHead>
+              {isTreasurer && (
+                <TableHead className="h-8 pr-4 text-right text-muted-foreground">
+                  Actions
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -62,9 +80,19 @@ export function ChildrenTab({ items }: { items: ClassChild[] }) {
                     .map((parent) => `${parent.firstName} ${parent.lastName}`)
                     .join(", ")}
                 </TableCell>
-                <TableCell className="pr-4">
+                <TableCell>
                   {child.joinedAt ? formatDate(child.joinedAt) : "—"}
                 </TableCell>
+                {isTreasurer && (
+                  <TableCell className="pr-4 text-right">
+                    <RemoveChildDialog
+                      classId={classId}
+                      classTitle={classTitle}
+                      child={child}
+                      onRemoved={onChanged}
+                    />
+                  </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>
