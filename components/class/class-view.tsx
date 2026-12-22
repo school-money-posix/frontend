@@ -1,6 +1,7 @@
 "use client";
 
 import { notFound } from "next/navigation";
+import { AccessCodeCard } from "@/components/class/access-code-card";
 import { ChildrenTab } from "@/components/class/children-tab";
 import { ClassHeader } from "@/components/class/class-header";
 import { ComingSoon } from "@/components/class/coming-soon";
@@ -29,6 +30,18 @@ export function ClassView({ classId }: { classId: number }) {
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
       <ClassHeader details={details} />
+      {details.isTreasurer &&
+        details.accessCode &&
+        details.accessCodeGeneratedAt && (
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            <AccessCodeCard
+              classId={details.id}
+              code={details.accessCode}
+              generatedAt={details.accessCodeGeneratedAt}
+              onChanged={reload}
+            />
+          </div>
+        )}
       <Tabs defaultValue="children" className="gap-4">
         <TabsList className="self-start">
           <TabsTrigger value="fundraisers">Fundraisers</TabsTrigger>
