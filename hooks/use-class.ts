@@ -10,7 +10,8 @@ type ClassData = {
 
 type State =
   | { classId: number; status: "ready"; data: ClassData }
-  | { classId: number; status: "not-found" | "error" };
+  | { classId: number; status: "not-found" }
+  | { classId: number; status: "error" };
 
 export function useClass(classId: number) {
   const request = useRequest();
@@ -44,7 +45,11 @@ export function useClass(classId: number) {
       .catch((error) => {
         if (isCurrent) {
           const isMissing = error instanceof Response && error.status === 404;
-          setState({ classId, status: isMissing ? "not-found" : "error" });
+          setState(
+            isMissing
+              ? { classId, status: "not-found" }
+              : { classId, status: "error" },
+          );
         }
       });
     return () => {
