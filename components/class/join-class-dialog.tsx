@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { AccessCodeInput } from "@/components/class/access-code-input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,12 +16,21 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useChildren } from "@/hooks/use-children";
 import { useRequest } from "@/hooks/use-request";
 import type { Child } from "@/types/child";
 import { joinClassSchema, type JoinClassForm } from "@/types/class/forms";
+
+const cleanCode = (text: string) =>
+  text.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 export function JoinClassDialog({ onJoined }: { onJoined: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -197,12 +206,34 @@ function JoinClassForm({
           control={control}
           name="accessCode"
           render={({ field }) => (
-            <AccessCodeInput
+            <InputOTP
+              id={codeId}
+              maxLength={6}
+              pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
+              pasteTransformer={cleanCode}
               value={field.value}
-              onChange={field.onChange}
-              invalid={!!errors.accessCode}
-              describedBy={errors.accessCode ? `${codeId}-error` : undefined}
-            />
+              onChange={(value) => field.onChange(cleanCode(value))}
+              onBlur={field.onBlur}
+              disabled={isSubmitting}
+              aria-invalid={!!errors.accessCode}
+              aria-describedby={
+                errors.accessCode ? `${codeId}-error` : undefined
+              }
+              autoCapitalize="characters"
+              containerClassName="w-full"
+            >
+              <InputOTPGroup className="flex-1">
+                <InputOTPSlot index={0} className="h-10 flex-1" />
+                <InputOTPSlot index={1} className="h-10 flex-1" />
+                <InputOTPSlot index={2} className="h-10 flex-1" />
+              </InputOTPGroup>
+              <InputOTPSeparator />
+              <InputOTPGroup className="flex-1">
+                <InputOTPSlot index={3} className="h-10 flex-1" />
+                <InputOTPSlot index={4} className="h-10 flex-1" />
+                <InputOTPSlot index={5} className="h-10 flex-1" />
+              </InputOTPGroup>
+            </InputOTP>
           )}
         />
         {errors.accessCode && (
