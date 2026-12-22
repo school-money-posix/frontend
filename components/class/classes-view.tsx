@@ -1,6 +1,7 @@
 "use client";
 
 import { ClassCard } from "@/components/class/class-card";
+import { CreateClassDialog } from "@/components/class/create-class-dialog";
 import { LoadingScreen } from "@/components/loading-screen";
 import { useClasses } from "@/hooks/use-classes";
 import type { ClassSummary } from "@/types/class/list";
@@ -22,6 +23,7 @@ export function ClassesView() {
             treasurer.
           </p>
         </div>
+        <CreateClassDialog />
       </header>
       {classes ? (
         <ClassList items={classes} />
