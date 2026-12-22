@@ -2,12 +2,13 @@
 
 import { ClassCard } from "@/components/class/class-card";
 import { CreateClassDialog } from "@/components/class/create-class-dialog";
+import { JoinClassDialog } from "@/components/class/join-class-dialog";
 import { LoadingScreen } from "@/components/loading-screen";
 import { useClasses } from "@/hooks/use-classes";
 import type { ClassSummary } from "@/types/class/list";
 
 export function ClassesView() {
-  const { classes, hasError } = useClasses();
+  const { classes, hasError, reload } = useClasses();
 
   if (!classes && !hasError) {
     return <LoadingScreen />;
@@ -23,7 +24,10 @@ export function ClassesView() {
             treasurer.
           </p>
         </div>
-        <CreateClassDialog />
+        <div className="flex flex-wrap gap-2">
+          <JoinClassDialog onJoined={reload} />
+          <CreateClassDialog />
+        </div>
       </header>
       {classes ? (
         <ClassList items={classes} />
