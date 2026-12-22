@@ -4,6 +4,7 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { BlockUserDialog } from "@/components/admin/block-user-dialog";
 import { UnblockUserDialog } from "@/components/admin/unblock-user-dialog";
+import { UserDetailsDialog } from "@/components/admin/user-details-dialog";
 import { UserRow } from "@/components/admin/user-row";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
@@ -110,15 +111,18 @@ export function UsersView() {
                     key={user.id}
                     user={user}
                     actions={
-                      user.block ? (
-                        <UnblockUserDialog
-                          user={user}
-                          block={user.block}
-                          onChanged={reload}
-                        />
-                      ) : (
-                        <BlockUserDialog user={user} onChanged={reload} />
-                      )
+                      <>
+                        <UserDetailsDialog user={user} />
+                        {user.block ? (
+                          <UnblockUserDialog
+                            user={user}
+                            block={user.block}
+                            onChanged={reload}
+                          />
+                        ) : (
+                          <BlockUserDialog user={user} onChanged={reload} />
+                        )}
+                      </>
                     }
                   />
                 ))}
