@@ -5,6 +5,7 @@ import { AccessCodeCard } from "@/components/class/access-code-card";
 import { ChildrenTab } from "@/components/class/children-tab";
 import { ClassHeader } from "@/components/class/class-header";
 import { ComingSoon } from "@/components/class/coming-soon";
+import { JoinRequestsCard } from "@/components/class/join-requests-card";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClass } from "@/hooks/use-class";
@@ -25,7 +26,7 @@ export function ClassView({ classId }: { classId: number }) {
       </p>
     );
   }
-  const { details, children } = state.data;
+  const { details, children, joinRequests } = state.data;
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
@@ -38,6 +39,11 @@ export function ClassView({ classId }: { classId: number }) {
               classId={details.id}
               code={details.accessCode}
               generatedAt={details.accessCodeGeneratedAt}
+              onChanged={reload}
+            />
+            <JoinRequestsCard
+              classId={details.id}
+              requests={joinRequests}
               onChanged={reload}
             />
           </div>
