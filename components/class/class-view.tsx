@@ -1,0 +1,49 @@
+"use client";
+
+import { notFound } from "next/navigation";
+import { ClassHeader } from "@/components/class/class-header";
+import { ComingSoon } from "@/components/class/coming-soon";
+import { LoadingScreen } from "@/components/loading-screen";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useClass } from "@/hooks/use-class";
+
+export function ClassView({ classId }: { classId: number }) {
+  const { state } = useClass(classId);
+
+  if (!state) {
+    return <LoadingScreen />;
+  }
+  if (state.status === "not-found") {
+    notFound();
+  }
+  if (state.status === "error") {
+    return (
+      <p role="alert" className="p-10 text-sm text-destructive">
+        Something went wrong. Please try again.
+      </p>
+    );
+  }
+  const { details } = state.data;
+
+  return (
+    <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
+      <ClassHeader details={details} />
+      <Tabs defaultValue="children" className="gap-4">
+        <TabsList className="self-start">
+          <TabsTrigger value="fundraisers">Fundraisers</TabsTrigger>
+          <TabsTrigger value="chat">Chat</TabsTrigger>
+          <TabsTrigger value="children">Children</TabsTrigger>
+        </TabsList>
+        <TabsContent value="fundraisers">
+          <ComingSoon />
+        </TabsContent>
+        <TabsContent value="chat">
+          <ComingSoon />
+        </TabsContent>
+        <TabsContent value="children">
+          <ComingSoon />
+        </TabsContent>
+      </Tabs>
+    </main>
+  );
+}
