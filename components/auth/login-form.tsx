@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/contexts/userContext";
+import { isAccountBlocked } from "@/hooks/use-request";
 import { loginSchema, type LoginForm as LoginValues } from "@/types/auth/forms";
 
 export function LoginForm() {
@@ -24,12 +25,7 @@ export function LoginForm() {
     try {
       await login(values);
     } catch (error) {
-      const isInvalid = error instanceof Response && error.status === 401;
-      setError("root", {
-        message: isInvalid
-          ? "Invalid email or password"
-          : "Something went wrong. Please try again.",
-      });
+      setError("root", { message: await loginErrorMessage(error) });
     }
   };
 
@@ -66,4 +62,14 @@ export function LoginForm() {
       </Button>
     </form>
   );
+}
+
+async function loginErrorMessage(error: unknown) {
+  if (error instanceof Response && error.status === 401) {
+    return "Invalid email or password";
+  }
+  if (error instanceof Response && (await isAccountBlocked(error))) {
+    return "Your account has been blocked.";
+  }
+  return "Something went wrong. Please try again.";
 }
