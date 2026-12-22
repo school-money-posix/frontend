@@ -1,10 +1,16 @@
 import { useRequest } from "@/hooks/use-request";
 
+type ImageKind = "avatar" | "logo";
+
 export function useAvatar() {
   const request = useRequest();
 
-  const upload = async (ownerPath: string, file: File) => {
-    const res = await request("POST", `${ownerPath}/avatar/upload-url`, {
+  const upload = async (
+    ownerPath: string,
+    file: File,
+    kind: ImageKind = "avatar",
+  ) => {
+    const res = await request("POST", `${ownerPath}/${kind}/upload-url`, {
       contentType: file.type,
       size: file.size,
     });
@@ -17,11 +23,11 @@ export function useAvatar() {
     if (!uploaded.ok) {
       throw uploaded;
     }
-    await request("POST", `${ownerPath}/avatar/uploaded`);
+    await request("POST", `${ownerPath}/${kind}/uploaded`);
   };
 
-  const remove = async (ownerPath: string) => {
-    await request("DELETE", `${ownerPath}/avatar`);
+  const remove = async (ownerPath: string, kind: ImageKind = "avatar") => {
+    await request("DELETE", `${ownerPath}/${kind}`);
   };
 
   return { upload, remove };

@@ -42,3 +42,8 @@ export function formatDateTime(date: string) {
 export function formatDateRange(start: string, end: string) {
   return `${dayMonthFormat.format(new Date(start))}–${formatDate(end)}`;
 }
+
+export function countDaysInclusive(start: string, end: string) {
+  const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+  return Number.isInteger(days) && days >= 1 ? days : null;
+}
