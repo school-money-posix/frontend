@@ -2,6 +2,7 @@
 
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { BlockUserDialog } from "@/components/admin/block-user-dialog";
 import { UserRow } from "@/components/admin/user-row";
 import { TablePagination } from "@/components/table-pagination";
 import { Card } from "@/components/ui/card";
@@ -25,7 +26,7 @@ export function UsersView() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<AdminUserFilter>("all");
   const [page, setPage] = useState(1);
-  const { users, total, pageCount, hasError } = useAdminUsers(
+  const { users, total, pageCount, hasError, reload } = useAdminUsers(
     search,
     filter,
     page,
@@ -104,7 +105,15 @@ export function UsersView() {
               </TableHeader>
               <TableBody>
                 {users?.map((user) => (
-                  <UserRow key={user.id} user={user} />
+                  <UserRow
+                    key={user.id}
+                    user={user}
+                    actions={
+                      user.status === "active" && (
+                        <BlockUserDialog user={user} onChanged={reload} />
+                      )
+                    }
+                  />
                 ))}
                 {users?.length === 0 && (
                   <TableRow>
