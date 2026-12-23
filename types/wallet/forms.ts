@@ -9,7 +9,7 @@ export const paymentMethods = ["blik", "card", "transfer"] as const;
 
 export type PaymentMethod = (typeof paymentMethods)[number];
 
-const amountText = z
+export const amountText = z
   .string()
   .trim()
   .refine(

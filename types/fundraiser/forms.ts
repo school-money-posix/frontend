@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { formatCoinsToAmount, parseAmountToCoins } from "@/lib/amount";
+import { amountText } from "@/types/wallet/forms";
 
 export const MAX_GOAL_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 1000;
@@ -46,3 +47,39 @@ export const fundraiserSchema = z
   });
 
 export type FundraiserForm = z.infer<typeof fundraiserSchema>;
+
+export const amountTypes = ["full", "part"] as const;
+
+export type AmountType = (typeof amountTypes)[number];
+
+export function createPaySchema({
+  amountDue,
+  balance,
+  needsConfirmation,
+}: {
+  amountDue: number;
+  balance: number;
+  needsConfirmation: boolean;
+}) {
+  return z.object({
+    childId: z
+      .string()
+      .min(1, "Choose the child you are paying for")
+      .transform(Number),
+    amountType: z.enum(amountTypes),
+    amount: amountText.pipe(
+      z
+        .number()
+        .min(1, "Amount must be greater than zero")
+        .max(amountDue, `You can pay at most ${formatCoinsToAmount(amountDue)}`)
+        .max(balance, "You don't have enough money in your wallet"),
+    ),
+    confirmed: needsConfirmation
+      ? z.literal(true, {
+          error: "Confirm that you are paying for another parent's child",
+        })
+      : z.boolean(),
+  });
+}
+
+export type PayForm = z.infer<ReturnType<typeof createPaySchema>>;

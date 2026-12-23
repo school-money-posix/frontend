@@ -1,4 +1,6 @@
+import { CaretRightIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { ChildDetailsDialog } from "@/components/class/child-details-dialog";
 import { RemoveChildDialog } from "@/components/class/remove-child-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,25 +13,29 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UserAvatar } from "@/components/user-avatar";
+import type { ClassFundraisers } from "@/hooks/use-class-fundraisers";
 import { formatDate } from "@/lib/date";
-import type { ClassChild } from "@/types/class";
+import { cn } from "@/lib/utils";
+import type { ClassChild, ClassDetails } from "@/types/class";
 
 const INITIAL_COUNT = 6;
 
 export function ChildrenTab({
   items,
-  classId,
-  classTitle,
-  isTreasurer,
+  classDetails,
+  fundraisers,
+  userId,
   onChanged,
 }: {
   items: ClassChild[];
-  classId: number;
-  classTitle: string;
-  isTreasurer: boolean;
+  classDetails: ClassDetails;
+  fundraisers: ClassFundraisers | undefined;
+  userId: number;
   onChanged: () => void;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useState<ClassChild | null>(null);
+  const { isTreasurer } = classDetails;
 
   if (items.length === 0) {
     return (
@@ -57,16 +63,22 @@ export function ChildrenTab({
               <TableHead className="h-8 text-muted-foreground">
                 In class since
               </TableHead>
-              {isTreasurer && (
-                <TableHead className="h-8 pr-4 text-right text-muted-foreground">
-                  Actions
-                </TableHead>
-              )}
+              <TableHead className="h-8 pr-4 text-right text-muted-foreground">
+                {isTreasurer ? (
+                  "Actions"
+                ) : (
+                  <span className="sr-only">Details</span>
+                )}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {visible.map((child) => (
-              <TableRow key={child.id} className="h-14">
+              <TableRow
+                key={child.id}
+                onClick={isTreasurer ? undefined : () => setSelected(child)}
+                className={cn("h-14", !isTreasurer && "cursor-pointer")}
+              >
                 <TableCell className="pl-4">
                   <div className="flex items-center gap-3">
                     <UserAvatar person={child} size="sm" />
@@ -83,16 +95,35 @@ export function ChildrenTab({
                 <TableCell>
                   {child.joinedAt ? formatDate(child.joinedAt) : "—"}
                 </TableCell>
-                {isTreasurer && (
-                  <TableCell className="pr-4 text-right">
-                    <RemoveChildDialog
-                      classId={classId}
-                      classTitle={classTitle}
-                      child={child}
-                      onRemoved={onChanged}
-                    />
-                  </TableCell>
-                )}
+                <TableCell className="pr-4 text-right">
+                  {isTreasurer ? (
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Details of ${child.firstName} ${child.lastName}`}
+                        onClick={() => setSelected(child)}
+                      >
+                        Details
+                      </Button>
+                      <RemoveChildDialog
+                        classId={classDetails.id}
+                        classTitle={classDetails.name}
+                        child={child}
+                        onRemoved={onChanged}
+                      />
+                    </div>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Details of ${child.firstName} ${child.lastName}`}
+                      onClick={() => setSelected(child)}
+                    >
+                      <CaretRightIcon />
+                    </Button>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -108,6 +139,17 @@ export function ChildrenTab({
           + {hidden} more {hidden === 1 ? "child" : "children"}
         </Button>
       )}
+      <ChildDetailsDialog
+        child={selected}
+        classDetails={classDetails}
+        fundraisers={fundraisers}
+        userId={userId}
+        onClose={() => setSelected(null)}
+        onRemoved={() => {
+          setSelected(null);
+          onChanged();
+        }}
+      />
     </div>
   );
 }

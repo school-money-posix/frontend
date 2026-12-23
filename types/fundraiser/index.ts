@@ -1,3 +1,5 @@
+import type { ClassChild, ClassPerson } from "@/types/class";
+
 export type Fundraiser = {
   id: number;
   class: { id: number; name: string };
@@ -13,6 +15,31 @@ export type Fundraiser = {
   iban: string;
   balance: number;
   isTreasurer: boolean;
+};
+
+export type PaymentStatus = "unpaid" | "partial" | "paid";
+
+export type FundraiserChild = ClassPerson & {
+  paidAmount: number;
+  status: PaymentStatus;
+};
+
+export type FundraiserDetails = Fundraiser & {
+  children: FundraiserChild[];
+};
+
+export type PayableChild = FundraiserChild & {
+  parents: ClassChild["parents"];
+  isMine: boolean;
+  amountDue: number;
+};
+
+export type Payment = {
+  id: number;
+  child: ClassPerson;
+  paidBy: ClassPerson;
+  amount: number;
+  createdAt: string;
 };
 
 export type FundraiserClass = {
