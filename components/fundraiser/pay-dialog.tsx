@@ -134,6 +134,7 @@ function PayFormFields({
     control,
     setValue,
     setError,
+    setFocus,
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -175,10 +176,13 @@ function PayFormFields({
 
   const changeAmountType = (value: AmountType) => {
     setValue("amountType", value);
-    if (value === "full" && selected) {
+    clearErrors("amount");
+    if (value === "part") {
+      setValue("amount", "");
+      setFocus("amount");
+    } else if (selected) {
       setValue("amount", formatCoinsToInput(selected.amountDue));
     }
-    clearErrors("amount");
   };
 
   const onSubmit = async (values: PayForm) => {
