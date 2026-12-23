@@ -5,22 +5,20 @@ import { useState } from "react";
 import { SearchInput } from "@/components/search-input";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/user-avatar";
-import { useSocket } from "@/hooks/use-socket";
+import { useUnreadCounts } from "@/contexts/unreadCountsContext";
 import { matchesSearch, type MessagesVariant } from "@/lib/conversation";
 import { formatRecentDate } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import type { DirectConversation, UnreadCount } from "@/types/conversation";
+import type { DirectConversation } from "@/types/conversation";
 
 export function ConversationList({
   conversations,
   activeId,
   variant,
-  onChanged,
 }: {
   conversations: DirectConversation[];
   activeId: number | null;
   variant: MessagesVariant;
-  onChanged: () => void;
 }) {
   const [search, setSearch] = useState("");
   const visible = conversations.filter(({ otherParticipant: person }) =>
@@ -55,7 +53,6 @@ export function ConversationList({
             conversation={conversation}
             href={`${variant.path}/${conversation.id}`}
             isActive={conversation.id === activeId}
-            onChanged={onChanged}
           />
         ))}
       </ul>
@@ -67,25 +64,14 @@ function ConversationItem({
   conversation,
   href,
   isActive,
-  onChanged,
 }: {
   conversation: DirectConversation;
   href: string;
   isActive: boolean;
-  onChanged: () => void;
 }) {
-  const {
-    id,
-    otherParticipant: person,
-    lastMessage,
-    unreadCount,
-  } = conversation;
-
-  useSocket<UnreadCount>(`/conversations/${id}/unread-count/socket`, (data) => {
-    if (data.unreadCount !== unreadCount) {
-      onChanged();
-    }
-  });
+  const { id, otherParticipant: person, lastMessage } = conversation;
+  const { unreadCounts } = useUnreadCounts();
+  const unreadCount = unreadCounts.get(id) ?? 0;
 
   return (
     <li className="border-b">
