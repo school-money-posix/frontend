@@ -6,7 +6,7 @@ import { useRequest } from "@/hooks/use-request";
 import type { DirectConversation } from "@/types/conversation";
 
 type UnreadCountsContextValue = {
-  unreadCount: number;
+  unreadConversationCount: number;
   refresh: () => void;
 };
 
@@ -21,7 +21,7 @@ export function UnreadCountsProvider({
 }) {
   const request = useRequest();
   const pathname = usePathname();
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadConversationCount, setUnreadConversationCount] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
 
@@ -29,18 +29,16 @@ export function UnreadCountsProvider({
     request("GET", "/conversations")
       .then((res) => res.json())
       .then((data: { conversations: DirectConversation[] }) =>
-        setUnreadCount(
-          data.conversations.reduce(
-            (sum, conversation) => sum + conversation.unreadCount,
-            0,
-          ),
+        setUnreadConversationCount(
+          data.conversations.filter(({ unreadCount }) => unreadCount > 0)
+            .length,
         ),
       )
       .catch(() => {});
   }, [request, pathname, refreshKey]);
 
   return (
-    <UnreadCountsContext value={{ unreadCount, refresh }}>
+    <UnreadCountsContext value={{ unreadConversationCount, refresh }}>
       {children}
     </UnreadCountsContext>
   );

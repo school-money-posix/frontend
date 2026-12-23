@@ -31,13 +31,13 @@ const navItems = {
 
 export function SidebarNav({ role }: { role: Role }) {
   const pathname = usePathname();
-  const { unreadCount } = useUnreadCounts();
+  const { unreadConversationCount } = useUnreadCounts();
 
   return (
     <nav className="flex flex-1 flex-col gap-1">
       {navItems[role].map(({ href, label, icon: Icon }) => {
         const isActive = pathname.startsWith(href);
-        const badge = href.endsWith("/messages") ? unreadCount : 0;
+        const badge = href.endsWith("/messages") ? unreadConversationCount : 0;
 
         return (
           <Link
