@@ -18,18 +18,15 @@ export function useSocket<T>(
       return;
     }
     let socket: WebSocket;
-    let keepAlive: number | undefined;
-    let retry: number | undefined;
+    let keepAlive: ReturnType<typeof setInterval> | undefined;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     let isDisposed = false;
 
     const connect = () => {
       const protocol = location.protocol === "https:" ? "wss:" : "ws:";
       socket = new WebSocket(`${protocol}//${location.host}/api${path}`);
       socket.onopen = () => {
-        keepAlive = window.setInterval(
-          () => socket.send("ping"),
-          KEEP_ALIVE_INTERVAL,
-        );
+        keepAlive = setInterval(() => socket.send("ping"), KEEP_ALIVE_INTERVAL);
         handleOpen();
       };
       socket.onmessage = (event) => {
@@ -38,9 +35,9 @@ export function useSocket<T>(
         }
       };
       socket.onclose = () => {
-        window.clearInterval(keepAlive);
+        clearInterval(keepAlive);
         if (!isDisposed) {
-          retry = window.setTimeout(reconnect, RECONNECT_DELAY);
+          retry = setTimeout(reconnect, RECONNECT_DELAY);
         }
       };
     };
@@ -48,9 +45,9 @@ export function useSocket<T>(
     const reconnect = () => {
       request("GET", "/user/me")
         .then(() => !isDisposed && connect())
-        .catch((error) => {
-          if (!isDisposed && !(error instanceof Response)) {
-            retry = window.setTimeout(reconnect, RECONNECT_DELAY);
+        .catch(() => {
+          if (!isDisposed) {
+            retry = setTimeout(reconnect, RECONNECT_DELAY);
           }
         });
     };
@@ -58,8 +55,8 @@ export function useSocket<T>(
     connect();
     return () => {
       isDisposed = true;
-      window.clearTimeout(retry);
-      window.clearInterval(keepAlive);
+      clearTimeout(retry);
+      clearInterval(keepAlive);
       if (socket.readyState === WebSocket.CONNECTING) {
         socket.onopen = () => socket.close();
       } else {
