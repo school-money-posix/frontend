@@ -1,11 +1,21 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useUser } from "@/contexts/userContext";
 
 export default function Home() {
   const { user } = useUser();
+  const router = useRouter();
+  const isAdmin = user?.role === "admin";
 
-  if (!user) {
+  useEffect(() => {
+    if (isAdmin) {
+      router.replace("/admin/users");
+    }
+  }, [isAdmin, router]);
+
+  if (!user || isAdmin) {
     return null;
   }
 
