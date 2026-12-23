@@ -29,6 +29,15 @@ export function useMessages(path: string) {
     [request, path],
   );
 
+  const fetchMessagesAfter = async (messageId: number): Promise<Message[]> => {
+    const page = await fetchMessages(`?after=${messageId}`);
+    if (page.length < PAGE_SIZE) {
+      return page;
+    }
+    const nextPages = await fetchMessagesAfter(page[page.length - 1].id);
+    return [...page, ...nextPages];
+  };
+
   const markRead = useCallback(() => {
     request("POST", `${path}/read`)
       .then(refreshUnread)
@@ -55,7 +64,9 @@ export function useMessages(path: string) {
     const buffer: Message[] = [];
     bufferedMessages.current = buffer;
     try {
-      const fetched = await fetchMessages(lastId ? `?after=${lastId}` : "");
+      const fetched = lastId
+        ? await fetchMessagesAfter(lastId)
+        : await fetchMessages();
       const received = [...fetched, ...buffer];
       setState((state) => {
         const shown =
@@ -69,7 +80,7 @@ export function useMessages(path: string) {
           hasMore,
         };
       });
-      if (!lastId) {
+      if (!lastId || received.some((message) => !message.mine)) {
         markRead();
       }
     } catch (error) {
