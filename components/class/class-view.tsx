@@ -5,15 +5,21 @@ import { AccessCodeCard } from "@/components/class/access-code-card";
 import { ChildrenTab } from "@/components/class/children-tab";
 import { ClassHeader } from "@/components/class/class-header";
 import { ComingSoon } from "@/components/class/coming-soon";
+import { FundraisersTab } from "@/components/class/fundraisers-tab";
 import { JoinRequestsCard } from "@/components/class/join-requests-card";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUser } from "@/contexts/userContext";
 import { useClass } from "@/hooks/use-class";
+import { useClassFundraisers } from "@/hooks/use-class-fundraisers";
 
 export function ClassView({ classId }: { classId: number }) {
+  const { user } = useUser();
   const { state, reload } = useClass(classId);
+  const { state: fundraisers, reload: reloadFundraisers } =
+    useClassFundraisers(classId);
 
-  if (!state) {
+  if (!state || !user) {
     return <LoadingScreen />;
   }
   if (state.status === "not-found") {
@@ -27,6 +33,16 @@ export function ClassView({ classId }: { classId: number }) {
     );
   }
   const { details, children, joinRequests } = state.data;
+  const myChildIds = new Set(
+    children
+      .filter((child) => child.parents.some(({ id }) => id === user.id))
+      .map(({ id }) => id),
+  );
+
+  const changeChildren = () => {
+    reload();
+    reloadFundraisers();
+  };
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
@@ -48,14 +64,14 @@ export function ClassView({ classId }: { classId: number }) {
             />
           </div>
         )}
-      <Tabs defaultValue="children" className="gap-4">
+      <Tabs defaultValue="fundraisers" className="gap-4">
         <TabsList className="self-start">
           <TabsTrigger value="fundraisers">Fundraisers</TabsTrigger>
           <TabsTrigger value="chat">Chat</TabsTrigger>
           <TabsTrigger value="children">Children</TabsTrigger>
         </TabsList>
         <TabsContent value="fundraisers">
-          <ComingSoon />
+          <FundraisersTab fundraisers={fundraisers} myChildIds={myChildIds} />
         </TabsContent>
         <TabsContent value="chat">
           <ComingSoon />
@@ -63,10 +79,10 @@ export function ClassView({ classId }: { classId: number }) {
         <TabsContent value="children">
           <ChildrenTab
             items={children}
-            classId={details.id}
-            classTitle={details.name}
-            isTreasurer={details.isTreasurer}
-            onChanged={reload}
+            classDetails={details}
+            fundraisers={fundraisers}
+            userId={user.id}
+            onChanged={changeChildren}
           />
         </TabsContent>
       </Tabs>
