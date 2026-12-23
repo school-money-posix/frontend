@@ -1,4 +1,8 @@
-import type { FundraiserChild, Payment } from "@/types/fundraiser";
+import type {
+  FundraiserChild,
+  PayableChild,
+  Payment,
+} from "@/types/fundraiser";
 
 export function getAmountDue(
   child: Pick<FundraiserChild, "paidAmount">,
@@ -36,4 +40,17 @@ export function findWithdrawablePayments(payments: Payment[], userId: number) {
     }
   }
   return withdrawable;
+}
+
+export function describeParents(child: PayableChild) {
+  if (child.isMine) {
+    return "Your child";
+  }
+  if (child.parents.length === 0) {
+    return null;
+  }
+  const names = child.parents
+    .map((parent) => `${parent.firstName} ${parent.lastName}`)
+    .join(", ");
+  return `${child.parents.length === 1 ? "Parent" : "Parents"}: ${names}`;
 }
