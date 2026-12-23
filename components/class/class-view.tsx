@@ -3,19 +3,27 @@
 import { notFound } from "next/navigation";
 import { AccessCodeCard } from "@/components/class/access-code-card";
 import { ChildrenTab } from "@/components/class/children-tab";
+import { ClassConversationTab } from "@/components/class/class-conversation-tab";
 import { ClassHeader } from "@/components/class/class-header";
 import { ComingSoon } from "@/components/class/coming-soon";
 import { FundraisersTab } from "@/components/class/fundraisers-tab";
 import { JoinRequestsCard } from "@/components/class/join-requests-card";
 import { LoadingScreen } from "@/components/loading-screen";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser } from "@/contexts/userContext";
 import { useClass } from "@/hooks/use-class";
+import { useClassConversation } from "@/hooks/use-class-conversation";
 import { useClassFundraisers } from "@/hooks/use-class-fundraisers";
 
 export function ClassView({ classId }: { classId: number }) {
   const { user } = useUser();
   const { state, reload } = useClass(classId);
+  const classConversation = useClassConversation(classId);
+  const unreadCount =
+    classConversation?.status === "ready"
+      ? classConversation.conversation.unreadCount
+      : 0;
   const { state: fundraisers, reload: reloadFundraisers } =
     useClassFundraisers(classId);
 
@@ -67,14 +75,42 @@ export function ClassView({ classId }: { classId: number }) {
       <Tabs defaultValue="fundraisers" className="gap-4">
         <TabsList className="self-start">
           <TabsTrigger value="fundraisers">Fundraisers</TabsTrigger>
-          <TabsTrigger value="chat">Chat</TabsTrigger>
+          <TabsTrigger value="conversation">
+            Chat
+            {unreadCount > 0 && (
+              <Badge>
+                {unreadCount}
+                <span className="sr-only"> unread</span>
+              </Badge>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="children">Children</TabsTrigger>
         </TabsList>
         <TabsContent value="fundraisers">
           <FundraisersTab fundraisers={fundraisers} myChildIds={myChildIds} />
         </TabsContent>
-        <TabsContent value="chat">
-          <ComingSoon />
+        <TabsContent value="conversation">
+          {classConversation?.status === "ready" && (
+            <ClassConversationTab
+              conversation={classConversation.conversation}
+            />
+          )}
+          {classConversation?.status === "error" && (
+            <p
+              role="alert"
+              className="py-10 text-center text-sm text-destructive"
+            >
+              Couldn&apos;t load the class chat. Please try again.
+            </p>
+          )}
+          {!classConversation && (
+            <p
+              role="status"
+              className="py-10 text-center text-sm text-muted-foreground"
+            >
+              Loading the chat…
+            </p>
+          )}
         </TabsContent>
         <TabsContent value="children">
           <ChildrenTab
