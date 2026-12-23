@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useState } from "react";
 import { useRequest } from "@/hooks/use-request";
-import type { UnreadCount } from "@/types/conversation";
+import type { DirectConversation } from "@/types/conversation";
 
 type UnreadMessagesContextValue = {
   unreadCount: number;
@@ -26,9 +26,16 @@ export function UnreadMessagesProvider({
   const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
 
   useEffect(() => {
-    request("GET", "/conversations/unread-count")
+    request("GET", "/conversations")
       .then((res) => res.json())
-      .then((data: UnreadCount) => setUnreadCount(data.unreadCount))
+      .then((data: { conversations: DirectConversation[] }) =>
+        setUnreadCount(
+          data.conversations.reduce(
+            (sum, conversation) => sum + conversation.unreadCount,
+            0,
+          ),
+        ),
+      )
       .catch(() => {});
   }, [request, pathname, refreshKey]);
 
