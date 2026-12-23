@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useUnreadMessages } from "@/contexts/unreadMessagesContext";
 import { useRequest } from "@/hooks/use-request";
 import { useSocket } from "@/hooks/use-socket";
@@ -16,6 +16,7 @@ export function useMessages(path: string) {
   const { refresh: refreshUnread } = useUnreadMessages();
   const [state, setState] = useState<State>();
   const [isLoadingOlder, setIsLoadingOlder] = useState(false);
+  const bufferedMessages = useRef<Message[] | null>(null);
   const current = state?.path === path ? state : undefined;
   const messages = current?.status === "ready" ? current.messages : [];
 
@@ -49,43 +50,51 @@ export function useMessages(path: string) {
     [path],
   );
 
-  useEffect(() => {
-    let isCurrent = true;
-
-    fetchMessages()
-      .then((messages) => {
-        if (isCurrent) {
-          const hasMore = messages.length === PAGE_SIZE;
-          setState({ path, status: "ready", messages, hasMore });
-          markRead();
-        }
-      })
-      .catch((error) => {
-        if (isCurrent) {
-          const isMissing = error instanceof Response && error.status === 404;
-          setState({ path, status: isMissing ? "not-found" : "error" });
-        }
+  const syncMessages = async () => {
+    const lastId = messages.at(-1)?.id;
+    const buffer: Message[] = [];
+    bufferedMessages.current = buffer;
+    try {
+      const fetched = await fetchMessages(lastId ? `?after=${lastId}` : "");
+      const received = [...fetched, ...buffer];
+      setState((state) => {
+        const shown =
+          state?.path === path && state.status === "ready" ? state : undefined;
+        const hasMore =
+          lastId && shown ? shown.hasMore : fetched.length === PAGE_SIZE;
+        return {
+          path,
+          status: "ready",
+          messages: mergeMessages(shown?.messages ?? [], received),
+          hasMore,
+        };
       });
-    return () => {
-      isCurrent = false;
-    };
-  }, [fetchMessages, markRead, path]);
-
-  const lastId = messages.at(-1)?.id;
+      if (!lastId) {
+        markRead();
+      }
+    } catch (error) {
+      const isMissing = error instanceof Response && error.status === 404;
+      setState({ path, status: isMissing ? "not-found" : "error" });
+    } finally {
+      if (bufferedMessages.current === buffer) {
+        bufferedMessages.current = null;
+      }
+    }
+  };
 
   useSocket<Message>(
-    current?.status === "ready" ? `${path}/messages/socket` : null,
+    `${path}/messages/socket`,
     (message) => {
+      if (bufferedMessages.current) {
+        bufferedMessages.current.push(message);
+        return;
+      }
       addMessages([message]);
       if (!message.mine) {
         markRead();
       }
     },
-    () => {
-      fetchMessages(lastId ? `?after=${lastId}` : "")
-        .then((missed) => addMessages(missed))
-        .catch(() => {});
-    },
+    syncMessages,
   );
 
   const loadOlder = async () => {
