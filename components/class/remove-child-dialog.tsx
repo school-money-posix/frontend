@@ -18,11 +18,13 @@ export function RemoveChildDialog({
   classId,
   classTitle,
   child,
+  trigger,
   onRemoved,
 }: {
   classId: number;
   classTitle: string;
   child: ClassChild;
+  trigger?: React.ReactNode;
   onRemoved: () => void;
 }) {
   const request = useRequest();
@@ -48,14 +50,16 @@ export function RemoveChildDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={`Remove ${child.firstName} ${child.lastName}`}
-        >
-          <ProhibitIcon />
-          Remove
-        </Button>
+        {trigger ?? (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`Remove ${child.firstName} ${child.lastName}`}
+          >
+            <ProhibitIcon />
+            Remove
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

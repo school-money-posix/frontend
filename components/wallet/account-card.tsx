@@ -1,6 +1,4 @@
-import { CopyIcon } from "@phosphor-icons/react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { CopyIbanButton } from "@/components/copy-iban-button";
 import {
   Card,
   CardAction,
@@ -19,15 +17,6 @@ export function AccountCard({
   iban: string | null;
   action: React.ReactNode;
 }) {
-  const handleCopy = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast.success("Account number copied");
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    }
-  };
-
   return (
     <Card size="sm" className="gap-1">
       <CardHeader className="min-h-6 items-center">
@@ -40,16 +29,7 @@ export function AccountCard({
         <p className="font-medium 2xl:text-base">
           {iban ? formatIban(iban) : "No account added"}
         </p>
-        {iban && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Copy account number"
-            onClick={() => handleCopy(iban)}
-          >
-            <CopyIcon />
-          </Button>
-        )}
+        {iban && <CopyIbanButton iban={iban} />}
       </CardContent>
     </Card>
   );

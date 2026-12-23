@@ -1,0 +1,56 @@
+import type {
+  FundraiserChild,
+  PayableChild,
+  Payment,
+} from "@/types/fundraiser";
+
+export function getAmountDue(
+  child: Pick<FundraiserChild, "paidAmount">,
+  amountPerChild: number,
+) {
+  return Math.max(amountPerChild - child.paidAmount, 0);
+}
+
+export function countPaidChildren(children: FundraiserChild[]) {
+  return children.filter((child) => child.status === "paid").length;
+}
+
+export function sumPaidByUser(payments: Payment[], userId: number) {
+  const paid = new Map<number, number>();
+  for (const { child, paidBy, amount } of payments) {
+    if (paidBy.id === userId) {
+      paid.set(child.id, (paid.get(child.id) ?? 0) + amount);
+    }
+  }
+  return paid;
+}
+
+export function findWithdrawablePayments(payments: Payment[], userId: number) {
+  const paidByUser = sumPaidByUser(payments, userId);
+  const withdrawable = new Map<number, number>();
+  const seenChildren = new Set<number>();
+  for (const { id, child, paidBy, amount } of payments) {
+    if (paidBy.id !== userId || amount <= 0 || seenChildren.has(child.id)) {
+      continue;
+    }
+    seenChildren.add(child.id);
+    const total = paidByUser.get(child.id) ?? 0;
+    if (total > 0) {
+      withdrawable.set(id, total);
+    }
+  }
+  return withdrawable;
+}
+
+export function describeParents(child: PayableChild) {
+  if (child.isMine) {
+    return "Your child";
+  }
+  if (child.parents.length === 0) {
+    return null;
+  }
+  const names = child.parents
+    .map((parent) => `${parent.firstName} ${parent.lastName}`)
+    .join(", ");
+  return `${child.parents.length === 1 ? "Parent" : "Parents"}: ${names}`;
+}
