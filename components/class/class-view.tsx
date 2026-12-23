@@ -2,16 +2,22 @@
 
 import { notFound } from "next/navigation";
 import { AccessCodeCard } from "@/components/class/access-code-card";
+import { ChatTab } from "@/components/class/chat-tab";
 import { ChildrenTab } from "@/components/class/children-tab";
 import { ClassHeader } from "@/components/class/class-header";
 import { ComingSoon } from "@/components/class/coming-soon";
 import { JoinRequestsCard } from "@/components/class/join-requests-card";
 import { LoadingScreen } from "@/components/loading-screen";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClass } from "@/hooks/use-class";
+import { useClassConversation } from "@/hooks/use-class-conversation";
 
 export function ClassView({ classId }: { classId: number }) {
   const { state, reload } = useClass(classId);
+  const chat = useClassConversation(classId);
+  const unreadCount =
+    chat?.status === "ready" ? chat.conversation.unreadCount : 0;
 
   if (!state) {
     return <LoadingScreen />;
@@ -51,14 +57,40 @@ export function ClassView({ classId }: { classId: number }) {
       <Tabs defaultValue="children" className="gap-4">
         <TabsList className="self-start">
           <TabsTrigger value="fundraisers">Fundraisers</TabsTrigger>
-          <TabsTrigger value="chat">Chat</TabsTrigger>
+          <TabsTrigger value="chat">
+            Chat
+            {unreadCount > 0 && (
+              <Badge>
+                {unreadCount}
+                <span className="sr-only"> unread</span>
+              </Badge>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="children">Children</TabsTrigger>
         </TabsList>
         <TabsContent value="fundraisers">
           <ComingSoon />
         </TabsContent>
         <TabsContent value="chat">
-          <ComingSoon />
+          {chat?.status === "ready" && (
+            <ChatTab conversation={chat.conversation} />
+          )}
+          {chat?.status === "error" && (
+            <p
+              role="alert"
+              className="py-10 text-center text-sm text-destructive"
+            >
+              Couldn&apos;t load the class chat. Please try again.
+            </p>
+          )}
+          {!chat && (
+            <p
+              role="status"
+              className="py-10 text-center text-sm text-muted-foreground"
+            >
+              Loading the chat…
+            </p>
+          )}
         </TabsContent>
         <TabsContent value="children">
           <ChildrenTab
