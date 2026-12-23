@@ -1,6 +1,11 @@
 "use client";
 
-import { ChatCircleIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react";
+import {
+  ChatCircleIcon,
+  CheckIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SearchInput } from "@/components/search-input";
@@ -16,42 +21,54 @@ import {
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { useRequest } from "@/hooks/use-request";
-import { describeContact, matchesSearch } from "@/lib/conversation";
+import {
+  describeContact,
+  matchesSearch,
+  messagesVariants,
+  type MessagesVariant,
+} from "@/lib/conversation";
 import { cn } from "@/lib/utils";
 import type { Contact } from "@/types/conversation";
 
 export function NewConversationDialog({
+  variant,
   onStarted,
 }: {
+  variant: MessagesVariant;
   onStarted: () => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const Icon = variant === messagesVariants.admin ? PencilSimpleIcon : PlusIcon;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button className="px-4">
-          <PlusIcon />
-          New conversation
+          <Icon />
+          {variant.start}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-base">New conversation</DialogTitle>
-          <DialogDescription>
-            Choose who you want to write to.
-          </DialogDescription>
+          <DialogTitle className="text-base">{variant.start}</DialogTitle>
+          <DialogDescription>{variant.startDescription}</DialogDescription>
         </DialogHeader>
-        <ContactPicker onStarted={onStarted} onClose={() => setIsOpen(false)} />
+        <ContactPicker
+          variant={variant}
+          onStarted={onStarted}
+          onClose={() => setIsOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 
 function ContactPicker({
+  variant,
   onStarted,
   onClose,
 }: {
+  variant: MessagesVariant;
   onStarted: () => void;
   onClose: () => void;
 }) {
@@ -88,7 +105,7 @@ function ContactPicker({
       const conversation: { id: number } = await res.json();
       onStarted();
       onClose();
-      router.push(`/messages/${conversation.id}`);
+      router.push(`${variant.path}/${conversation.id}`);
     } catch (error) {
       setIsStarting(false);
       setError(
@@ -104,8 +121,8 @@ function ContactPicker({
       <SearchInput
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search people…"
-        aria-label="Search people"
+        placeholder={`${variant.searchContacts}…`}
+        aria-label={variant.searchContacts}
       />
       {contacts === undefined && (
         <p role="status" className="text-sm text-muted-foreground">

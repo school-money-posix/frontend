@@ -11,7 +11,7 @@ import { describeContact } from "@/lib/conversation";
 import type { Contact } from "@/types/conversation";
 
 export function DirectChat({ conversationId }: { conversationId: number }) {
-  const { state, reload } = useConversationsContext();
+  const { state, variant, reload } = useConversationsContext();
 
   if (state?.status !== "ready") {
     return null;
@@ -27,13 +27,24 @@ export function DirectChat({ conversationId }: { conversationId: number }) {
     <Chat
       key={conversationId}
       path={`/conversations/${conversationId}`}
-      header={<ChatHeader contact={conversation.otherParticipant} />}
+      header={
+        <ChatHeader
+          contact={conversation.otherParticipant}
+          backHref={variant.path}
+        />
+      }
       onSent={reload}
     />
   );
 }
 
-function ChatHeader({ contact }: { contact: Contact }) {
+function ChatHeader({
+  contact,
+  backHref,
+}: {
+  contact: Contact;
+  backHref: string;
+}) {
   const description = describeContact(contact);
 
   return (
@@ -44,7 +55,7 @@ function ChatHeader({ contact }: { contact: Contact }) {
         size="icon-sm"
         className="-ml-2 md:hidden"
       >
-        <Link href="/messages" aria-label="Back to conversations">
+        <Link href={backHref} aria-label="Back to conversations">
           <ArrowLeftIcon />
         </Link>
       </Button>
