@@ -5,16 +5,16 @@ import { createContext, use, useCallback, useEffect, useState } from "react";
 import { useRequest } from "@/hooks/use-request";
 import type { DirectConversation } from "@/types/conversation";
 
-type UnreadMessagesContextValue = {
+type UnreadCountsContextValue = {
   unreadCount: number;
   refresh: () => void;
 };
 
-const UnreadMessagesContext = createContext<UnreadMessagesContextValue | null>(
+const UnreadCountsContext = createContext<UnreadCountsContextValue | null>(
   null,
 );
 
-export function UnreadMessagesProvider({
+export function UnreadCountsProvider({
   children,
 }: {
   children: React.ReactNode;
@@ -40,10 +40,10 @@ export function UnreadMessagesProvider({
   }, [request, pathname, refreshKey]);
 
   return (
-    <UnreadMessagesContext value={{ unreadCount, refresh }}>
+    <UnreadCountsContext value={{ unreadCount, refresh }}>
       {children}
-    </UnreadMessagesContext>
+    </UnreadCountsContext>
   );
 }
 
-export const useUnreadMessages = () => use(UnreadMessagesContext)!;
+export const useUnreadCounts = () => use(UnreadCountsContext)!;

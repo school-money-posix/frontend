@@ -5,7 +5,7 @@ import { MessageComposer } from "@/components/conversation/message-composer";
 import { MessageList } from "@/components/conversation/message-list";
 import { useMessages } from "@/hooks/use-messages";
 
-export function Chat({
+export function ConversationView({
   path,
   header,
   onSent,

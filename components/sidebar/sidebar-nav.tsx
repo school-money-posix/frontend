@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { useUnreadMessages } from "@/contexts/unreadMessagesContext";
+import { useUnreadCounts } from "@/contexts/unreadCountsContext";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types/user";
 
@@ -31,7 +31,7 @@ const navItems = {
 
 export function SidebarNav({ role }: { role: Role }) {
   const pathname = usePathname();
-  const { unreadCount } = useUnreadMessages();
+  const { unreadCount } = useUnreadCounts();
 
   return (
     <nav className="flex flex-1 flex-col gap-1">

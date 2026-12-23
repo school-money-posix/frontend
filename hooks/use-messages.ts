@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { useUnreadMessages } from "@/contexts/unreadMessagesContext";
+import { useUnreadCounts } from "@/contexts/unreadCountsContext";
 import { useRequest } from "@/hooks/use-request";
 import { useSocket } from "@/hooks/use-socket";
 import { mergeMessages } from "@/lib/conversation";
@@ -13,7 +13,7 @@ type State =
 
 export function useMessages(path: string) {
   const request = useRequest();
-  const { refresh: refreshUnread } = useUnreadMessages();
+  const { refresh: refreshUnread } = useUnreadCounts();
   const [state, setState] = useState<State>();
   const [isLoadingOlder, setIsLoadingOlder] = useState(false);
   const bufferedMessages = useRef<Message[] | null>(null);

@@ -3,14 +3,18 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Chat } from "@/components/conversation/chat";
+import { ConversationView } from "@/components/conversation/conversation-view";
 import { useConversationsContext } from "@/components/conversation/messages-view";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { describeContact } from "@/lib/conversation";
 import type { Contact } from "@/types/conversation";
 
-export function DirectChat({ conversationId }: { conversationId: number }) {
+export function DirectConversationView({
+  conversationId,
+}: {
+  conversationId: number;
+}) {
   const { state, variant, reload } = useConversationsContext();
 
   if (state?.status !== "ready") {
@@ -24,11 +28,11 @@ export function DirectChat({ conversationId }: { conversationId: number }) {
   }
 
   return (
-    <Chat
+    <ConversationView
       key={conversationId}
       path={`/conversations/${conversationId}`}
       header={
-        <ChatHeader
+        <DirectConversationHeader
           contact={conversation.otherParticipant}
           backHref={variant.path}
         />
@@ -38,7 +42,7 @@ export function DirectChat({ conversationId }: { conversationId: number }) {
   );
 }
 
-function ChatHeader({
+function DirectConversationHeader({
   contact,
   backHref,
 }: {

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { DirectChat } from "@/components/conversation/direct-chat";
+import { DirectConversationView } from "@/components/conversation/direct-conversation-view";
 
 export default async function AdminConversationPage({
   params,
@@ -8,5 +8,5 @@ export default async function AdminConversationPage({
   if (!Number.isInteger(conversationId)) {
     notFound();
   }
-  return <DirectChat conversationId={conversationId} />;
+  return <DirectConversationView conversationId={conversationId} />;
 }

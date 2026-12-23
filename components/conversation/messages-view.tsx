@@ -5,7 +5,7 @@ import { createContext, use } from "react";
 import { ConversationList } from "@/components/conversation/conversation-list";
 import { NewConversationDialog } from "@/components/conversation/new-conversation-dialog";
 import { Card } from "@/components/ui/card";
-import { useUnreadMessages } from "@/contexts/unreadMessagesContext";
+import { useUnreadCounts } from "@/contexts/unreadCountsContext";
 import { useUser } from "@/contexts/userContext";
 import {
   useConversations,
@@ -31,7 +31,7 @@ export function MessagesView({ children }: { children: React.ReactNode }) {
   const params = useParams<{ id?: string }>();
   const activeId = params.id ? Number(params.id) : null;
   const { state, reload } = useConversations(activeId);
-  const { refresh: refreshUnread } = useUnreadMessages();
+  const { refresh: refreshUnread } = useUnreadCounts();
   const variant = messagesVariants[user?.role ?? "user"];
 
   const changeConversations = () => {
