@@ -28,14 +28,14 @@ import {
   type MessagesVariant,
 } from "@/lib/conversation";
 import { cn } from "@/lib/utils";
-import type { Contact } from "@/types/conversation";
+import type { Contact, DirectConversation } from "@/types/conversation";
 
 export function NewConversationDialog({
   variant,
   onStarted,
 }: {
   variant: MessagesVariant;
-  onStarted: () => void;
+  onStarted: (conversation: DirectConversation) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const Icon = variant === messagesVariants.admin ? PencilSimpleIcon : PlusIcon;
@@ -69,7 +69,7 @@ function ContactPicker({
   onClose,
 }: {
   variant: MessagesVariant;
-  onStarted: () => void;
+  onStarted: (conversation: DirectConversation) => void;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -102,8 +102,8 @@ function ContactPicker({
       const res = await request("POST", "/conversations", {
         userId: selectedId,
       });
-      const conversation: { id: number } = await res.json();
-      onStarted();
+      const conversation: DirectConversation = await res.json();
+      onStarted(conversation);
       onClose();
       router.push(`${variant.path}/${conversation.id}`);
     } catch (error) {

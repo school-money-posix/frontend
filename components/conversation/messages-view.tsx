@@ -29,7 +29,7 @@ export function MessagesView({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
   const params = useParams<{ id?: string }>();
   const activeId = params.id ? Number(params.id) : null;
-  const { state, reload } = useConversations(activeId);
+  const { state, reload, addConversation } = useConversations(activeId);
   const variant = messagesVariants[user?.role ?? "user"];
 
   return (
@@ -39,7 +39,7 @@ export function MessagesView({ children }: { children: React.ReactNode }) {
           <h1 className="text-2xl font-semibold">Messages</h1>
           <p className="text-sm text-muted-foreground">{variant.description}</p>
         </div>
-        <NewConversationDialog variant={variant} onStarted={reload} />
+        <NewConversationDialog variant={variant} onStarted={addConversation} />
       </header>
       <Card className="min-h-0 flex-1 flex-row gap-0 py-0">
         <section

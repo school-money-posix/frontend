@@ -34,5 +34,17 @@ export function useConversations(activeId: number | null) {
     };
   }, [request, activeId, refreshKey]);
 
-  return { state, reload };
+  const addConversation = useCallback((conversation: DirectConversation) => {
+    setState((state) =>
+      state?.status === "ready" &&
+      !state.conversations.some(({ id }) => id === conversation.id)
+        ? {
+            status: "ready",
+            conversations: [conversation, ...state.conversations],
+          }
+        : state,
+    );
+  }, []);
+
+  return { state, reload, addConversation };
 }
