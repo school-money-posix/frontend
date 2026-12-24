@@ -92,8 +92,8 @@ export function WithdrawDialog({
         </dl>
         <p className="flex items-start gap-2 rounded-lg bg-warning px-3 py-2.5 text-xs text-warning-foreground">
           <ShieldIcon className="mt-0.5 size-4 shrink-0" />
-          You can withdraw a payment only until the treasurer closes the
-          fundraiser.
+          You can withdraw a payment only until the treasurer pays money out or
+          closes the fundraiser.
         </p>
         {error && (
           <p role="alert" className="text-sm text-destructive">
@@ -137,10 +137,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function messageFor(error: unknown) {
   if (error instanceof Response && error.status === 409) {
-    return "There is nothing left to withdraw for this child.";
-  }
-  if (error instanceof Response && error.status === 422) {
-    return "The fundraiser account doesn't have enough money to return this payment.";
+    return "This payment can't be withdrawn now. If the treasurer has paid money out, you will get your share of what is left when the fundraiser is closed.";
   }
   return "Something went wrong. Please try again.";
 }

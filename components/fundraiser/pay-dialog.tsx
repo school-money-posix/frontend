@@ -203,7 +203,7 @@ function PayFormFields({
       }
       if (error instanceof Response && error.status === 409) {
         setError("root", {
-          message: `${child?.firstName} has already been paid for in full.`,
+          message: `The amount left to pay for ${child?.firstName} has changed. Check it and try again.`,
         });
         onPaid();
         return;

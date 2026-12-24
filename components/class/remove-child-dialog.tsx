@@ -67,7 +67,9 @@ export function RemoveChildDialog({
           <DialogDescription>
             Remove {child.firstName} {child.lastName} from class {classTitle}?
             Money already paid for {child.firstName} in the class fundraisers
-            will be returned to the payers.
+            will be returned to the payers. If the treasurer has already paid
+            money out of a fundraiser, they will get their share of what is left
+            when it is closed.
           </DialogDescription>
         </DialogHeader>
         {hasError && (

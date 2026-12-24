@@ -12,8 +12,10 @@ export type Fundraiser = {
   childrenCount: number;
   targetAmount: number;
   collectedAmount: number;
+  paidOutAmount: number;
   iban: string;
   balance: number;
+  closedAt: string | null;
   isTreasurer: boolean;
 };
 
@@ -22,6 +24,7 @@ export type PaymentStatus = "unpaid" | "partial" | "paid";
 export type FundraiserChild = ClassPerson & {
   paidAmount: number;
   status: PaymentStatus;
+  hasLeft: boolean;
 };
 
 export type FundraiserDetails = Fundraiser & {

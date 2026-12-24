@@ -16,7 +16,7 @@ export function DescriptionCard({ fundraiser }: { fundraiser: Fundraiser }) {
     },
     {
       Icon: UsersIcon,
-      text: `${fundraiser.childrenCount} ${fundraiser.childrenCount === 1 ? "child" : "children"} in class`,
+      text: `${fundraiser.childrenCount} ${fundraiser.childrenCount === 1 ? "child" : "children"}`,
     },
   ];
 
