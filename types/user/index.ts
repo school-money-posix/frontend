@@ -6,7 +6,7 @@ export type User = {
   lastName: string;
   email: string;
   avatarUrl: string | null;
-  payoutIban: string | null;
+  externalIban: string | null;
   role: Role;
 };
 

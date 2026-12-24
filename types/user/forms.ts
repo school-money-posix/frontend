@@ -12,7 +12,7 @@ export type PersonalDataForm = z.infer<typeof personalDataSchema>;
 const SCHOOL_MONEY_BANK_CODE = "99900000";
 const INVALID_IBAN = "Enter a valid Polish IBAN starting with PL";
 
-export const payoutAccountSchema = z.object({
+export const externalAccountSchema = z.object({
   iban: z
     .string()
     .transform((value) => value.replace(/\s/g, "").toUpperCase())
@@ -22,12 +22,12 @@ export const payoutAccountSchema = z.object({
         .regex(/^PL\d{26}$/, INVALID_IBAN)
         .refine(
           (iban) => iban.slice(4, 12) !== SCHOOL_MONEY_BANK_CODE,
-          "Enter a bank account, not a SchoolMoney account",
+          "Enter an external account, not a SchoolMoney account",
         ),
     ),
 });
 
-export type PayoutAccountForm = z.infer<typeof payoutAccountSchema>;
+export type ExternalAccountForm = z.infer<typeof externalAccountSchema>;
 
 export const changePasswordSchema = z
   .object({
