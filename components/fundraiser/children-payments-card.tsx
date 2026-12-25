@@ -1,6 +1,7 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { PaymentStatusBadge } from "@/components/fundraiser/payment-status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -91,7 +92,10 @@ export function ChildrenPaymentsCard({
                   {formatCoinsToAmount(child.amountDue)}
                 </TableCell>
                 <TableCell>
-                  <PaymentStatusBadge status={child.status} />
+                  <div className="flex flex-wrap gap-1">
+                    <PaymentStatusBadge status={child.status} />
+                    {child.hasLeft && <Badge variant="outline">Left</Badge>}
+                  </div>
                 </TableCell>
                 <TableCell className="pr-0 text-right">
                   {child.amountDue > 0 && (

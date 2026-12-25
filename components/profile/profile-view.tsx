@@ -1,7 +1,7 @@
 "use client";
 
 import { PasswordForm } from "@/components/profile/password-form";
-import { PayoutAccountForm } from "@/components/profile/payout-account-form";
+import { ExternalAccountForm } from "@/components/profile/external-account-form";
 import { PersonalDataForm } from "@/components/profile/personal-data-form";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { useUser } from "@/contexts/userContext";
@@ -18,7 +18,7 @@ export function ProfileView() {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Profile</h1>
         <p className="text-sm text-muted-foreground">
-          Manage your details, payout account and password.
+          Manage your details, external account and password.
         </p>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -30,10 +30,10 @@ export function ProfileView() {
         </ProfileCard>
         <div className="flex flex-col gap-6">
           <ProfileCard
-            title="Payout account"
+            title="External account"
             description="External transfers from your wallet go to this account."
           >
-            <PayoutAccountForm user={user} />
+            <ExternalAccountForm user={user} />
           </ProfileCard>
           <ProfileCard title="Change password">
             <PasswordForm />

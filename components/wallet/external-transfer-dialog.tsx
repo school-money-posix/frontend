@@ -53,7 +53,7 @@ export function ExternalTransferDialog({ balance }: { balance: number }) {
         <DialogHeader>
           <DialogTitle className="text-base">External transfer</DialogTitle>
           <DialogDescription>
-            Withdraw money from your wallet to your bank account.
+            Send money from your wallet to your external account.
           </DialogDescription>
         </DialogHeader>
         <ExternalTransferFormFields
@@ -86,7 +86,7 @@ function ExternalTransferFormFields({
     resolver: zodResolver(schema),
     defaultValues: { amount: "", title: DEFAULT_TITLE },
   });
-  const payoutIban = user?.payoutIban;
+  const externalIban = user?.externalIban;
 
   const onSubmit = async (values: ExternalTransferForm) => {
     try {
@@ -163,10 +163,10 @@ function ExternalTransferFormFields({
             <LockSimpleIcon className="size-4" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            {payoutIban ? (
+            {externalIban ? (
               <>
                 <span className="font-medium wrap-anywhere">
-                  {formatIban(payoutIban)}
+                  {formatIban(externalIban)}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {user?.firstName} {user?.lastName} · from your profile
@@ -179,7 +179,7 @@ function ExternalTransferFormFields({
             )}
           </div>
           <Button variant="ghost" size="xs" asChild>
-            <Link href="/profile">{payoutIban ? "Change" : "Add"}</Link>
+            <Link href="/profile">{externalIban ? "Change" : "Add"}</Link>
           </Button>
         </div>
       </div>
@@ -211,7 +211,7 @@ function ExternalTransferFormFields({
         </Button>
         <Button
           type="submit"
-          disabled={isSubmitting || !payoutIban}
+          disabled={isSubmitting || !externalIban}
           className="px-4"
         >
           <PaperPlaneTiltIcon />

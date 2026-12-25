@@ -10,14 +10,14 @@ import { useProfile } from "@/hooks/use-profile";
 import { formatIban, formatIbanInput } from "@/lib/iban";
 import type { User } from "@/types/user";
 import {
-  payoutAccountSchema,
-  type PayoutAccountForm as PayoutAccountValues,
+  externalAccountSchema,
+  type ExternalAccountForm as ExternalAccountValues,
 } from "@/types/user/forms";
 
-export function PayoutAccountForm({ user }: { user: User }) {
-  const { updatePayoutAccount } = useProfile();
+export function ExternalAccountForm({ user }: { user: User }) {
+  const { updateExternalAccount } = useProfile();
   const [isChanging, setIsChanging] = useState(false);
-  const isEditing = isChanging || !user.payoutIban;
+  const isEditing = isChanging || !user.externalIban;
   const {
     register,
     handleSubmit,
@@ -26,8 +26,8 @@ export function PayoutAccountForm({ user }: { user: User }) {
     setFocus,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(payoutAccountSchema),
-    values: { iban: formatIban(user.payoutIban ?? "") },
+    resolver: zodResolver(externalAccountSchema),
+    values: { iban: formatIban(user.externalIban ?? "") },
   });
   const ibanField = register("iban");
 
@@ -46,12 +46,12 @@ export function PayoutAccountForm({ user }: { user: User }) {
     return ibanField.onChange(event);
   };
 
-  const onSubmit = async (values: PayoutAccountValues) => {
+  const onSubmit = async (values: ExternalAccountValues) => {
     try {
-      await updatePayoutAccount(values);
+      await updateExternalAccount(values);
       reset({ iban: formatIban(values.iban) });
       setIsChanging(false);
-      toast.success("Payout account saved");
+      toast.success("External account saved");
     } catch {
       setError("root", { message: "Something went wrong. Please try again." });
     }

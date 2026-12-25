@@ -46,7 +46,9 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
         ...child,
         parents,
         isMine: parents.some((parent) => parent.id === user.id),
-        amountDue: getAmountDue(child, fundraiser.amountPerChild),
+        amountDue: child.hasLeft
+          ? 0
+          : getAmountDue(child, fundraiser.amountPerChild),
       };
     })
     .sort((a, b) => Number(b.isMine) - Number(a.isMine));

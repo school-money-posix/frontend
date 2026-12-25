@@ -56,12 +56,12 @@ export function WalletView() {
             />
             <AccountCard
               title="External account"
-              iban={user.payoutIban}
+              iban={user.externalIban}
               action={
                 <Button variant="ghost" size="xs" asChild>
                   <Link href="/profile">
                     <PencilSimpleIcon />
-                    {user.payoutIban ? "Change" : "Add"}
+                    {user.externalIban ? "Change" : "Add"}
                   </Link>
                 </Button>
               }

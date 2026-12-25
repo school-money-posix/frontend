@@ -27,6 +27,7 @@ export function PaymentHistoryCard({
   onWithdrawn: () => void;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const canWithdraw = fundraiser.paidOutAmount === 0 && !fundraiser.closedAt;
   const withdrawable = findWithdrawablePayments(payments, userId);
   const visible = showAll ? payments : payments.slice(0, INITIAL_COUNT);
   const hidden = payments.length - visible.length;
@@ -53,6 +54,7 @@ export function PaymentHistoryCard({
                 payment={payment}
                 isMine={payment.paidBy.id === userId}
                 action={
+                  canWithdraw &&
                   withdrawableAmount !== undefined && (
                     <WithdrawDialog
                       fundraiser={fundraiser}

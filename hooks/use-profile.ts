@@ -3,7 +3,7 @@ import { useAvatar } from "@/hooks/use-avatar";
 import { useRequest } from "@/hooks/use-request";
 import type {
   ChangePasswordForm,
-  PayoutAccountForm,
+  ExternalAccountForm,
   PersonalDataForm,
 } from "@/types/user/forms";
 
@@ -32,8 +32,8 @@ export function useProfile() {
     await reloadUser();
   };
 
-  const updatePayoutAccount = async (form: PayoutAccountForm) => {
-    const res = await request("PUT", "/user/me/payout-account", form);
+  const updateExternalAccount = async (form: ExternalAccountForm) => {
+    const res = await request("PUT", "/user/me/external-account", form);
     setUser(await res.json());
   };
 
@@ -48,7 +48,7 @@ export function useProfile() {
     updatePersonalData,
     uploadAvatar,
     deleteAvatar,
-    updatePayoutAccount,
+    updateExternalAccount,
     changePassword,
   };
 }
