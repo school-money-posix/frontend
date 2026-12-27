@@ -1,13 +1,18 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { FundraiserLogo } from "@/components/fundraiser/fundraiser-logo";
+import { FundraiserStatusBadge } from "@/components/fundraiser/fundraiser-status-badge";
 import { ProgressBar } from "@/components/progress-bar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { ClassFundraisers } from "@/hooks/use-class-fundraisers";
 import { formatCoinsToAmount } from "@/lib/amount";
 import { formatDateRange } from "@/lib/date";
-import { countPaidChildren, getAmountDue } from "@/lib/fundraiser";
+import {
+  countPaidChildren,
+  getAmountDue,
+  getFundraiserStatus,
+} from "@/lib/fundraiser";
 import type { FundraiserDetails } from "@/types/fundraiser";
 
 export function FundraisersTab({
@@ -58,6 +63,7 @@ function FundraiserCard({
   myChildIds: Set<number>;
 }) {
   const { children, amountPerChild } = fundraiser;
+  const status = getFundraiserStatus(fundraiser);
   const paidCount = countPaidChildren(children);
   const myChildren = children.filter((child) => myChildIds.has(child.id));
 
@@ -69,27 +75,33 @@ function FundraiserCard({
       <Card className="gap-4 px-6 transition-colors hover:bg-muted/50">
         <div className="flex items-center gap-4">
           <FundraiserLogo url={fundraiser.logoUrl} />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h3 className="text-base font-medium wrap-anywhere">
-              {fundraiser.goal}
-            </h3>
-            <p className="text-muted-foreground">
-              {formatDateRange(fundraiser.startDate, fundraiser.endDate)} ·{" "}
-              {formatCoinsToAmount(amountPerChild)} per child
-            </p>
-          </div>
-          <div className="flex flex-wrap justify-end gap-2 max-sm:hidden">
-            {myChildren.map((child) => (
-              <Badge
-                key={child.id}
-                variant={child.status === "paid" ? "success" : "warning"}
-              >
-                {child.firstName}:{" "}
-                {child.status === "paid"
-                  ? "paid"
-                  : `${formatCoinsToAmount(getAmountDue(child, amountPerChild))} to pay`}
-              </Badge>
-            ))}
+          <div className="flex min-w-0 flex-1 gap-2 max-sm:flex-col sm:items-center sm:gap-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <h3 className="text-base font-medium wrap-anywhere">
+                {fundraiser.goal}
+              </h3>
+              <p className="text-muted-foreground">
+                {formatDateRange(fundraiser.startDate, fundraiser.endDate)} ·{" "}
+                {formatCoinsToAmount(amountPerChild)} per child
+              </p>
+            </div>
+            {status === "open" ? (
+              <div className="flex flex-wrap justify-end gap-2 max-sm:hidden">
+                {myChildren.map((child) => (
+                  <Badge
+                    key={child.id}
+                    variant={child.status === "paid" ? "success" : "warning"}
+                  >
+                    {child.firstName}:{" "}
+                    {child.status === "paid"
+                      ? "paid"
+                      : `${formatCoinsToAmount(getAmountDue(child, amountPerChild))} to pay`}
+                  </Badge>
+                ))}
+              </div>
+            ) : (
+              <FundraiserStatusBadge status={status} />
+            )}
           </div>
           <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" />
         </div>

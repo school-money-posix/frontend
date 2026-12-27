@@ -19,15 +19,16 @@ export function PaymentHistoryCard({
   fundraiser,
   payments,
   userId,
+  canWithdraw,
   onWithdrawn,
 }: {
   fundraiser: Fundraiser;
   payments: Payment[];
   userId: number;
+  canWithdraw: boolean;
   onWithdrawn: () => void;
 }) {
   const [showAll, setShowAll] = useState(false);
-  const canWithdraw = fundraiser.paidOutAmount === 0 && !fundraiser.closedAt;
   const withdrawable = findWithdrawablePayments(payments, userId);
   const visible = showAll ? payments : payments.slice(0, INITIAL_COUNT);
   const hidden = payments.length - visible.length;

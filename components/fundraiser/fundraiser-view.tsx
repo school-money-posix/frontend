@@ -13,7 +13,11 @@ import { LoadingScreen } from "@/components/loading-screen";
 import { useUser } from "@/contexts/userContext";
 import { useWallet } from "@/contexts/walletContext";
 import { useFundraiser } from "@/hooks/use-fundraiser";
-import { getAmountDue, sumPaidByUser } from "@/lib/fundraiser";
+import {
+  getAmountDue,
+  getFundraiserStatus,
+  sumPaidByUser,
+} from "@/lib/fundraiser";
 import type { PayableChild } from "@/types/fundraiser";
 
 export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
@@ -36,6 +40,8 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
     );
   }
   const { fundraiser, payments, classChildren } = state.data;
+  const status = getFundraiserStatus(fundraiser);
+  const isOpen = status === "open";
   const parentsByChild = new Map(
     classChildren.map((child) => [child.id, child.parents]),
   );
@@ -62,6 +68,7 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
       <FundraiserHeader
         fundraiser={fundraiser}
+        status={status}
         canPay={items.some((child) => child.amountDue > 0)}
         onPay={() => setPayment({ childId: null })}
       />
@@ -70,12 +77,14 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
           <DescriptionCard fundraiser={fundraiser} />
           <ChildrenPaymentsCard
             items={items}
+            canPay={isOpen}
             onPay={(childId) => setPayment({ childId })}
           />
           <PaymentHistoryCard
             fundraiser={fundraiser}
             payments={payments}
             userId={user.id}
+            canWithdraw={isOpen && fundraiser.paidOutAmount === 0}
             onWithdrawn={afterChange}
           />
         </div>

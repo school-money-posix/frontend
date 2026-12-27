@@ -1,8 +1,17 @@
 import type {
+  Fundraiser,
   FundraiserChild,
+  FundraiserStatus,
   PayableChild,
   Payment,
 } from "@/types/fundraiser";
+
+export function getFundraiserStatus(fundraiser: Fundraiser): FundraiserStatus {
+  if (fundraiser.closedAt) {
+    return "closed";
+  }
+  return fundraiser.isBlocked ? "blocked" : "open";
+}
 
 export function getAmountDue(
   child: Pick<FundraiserChild, "paidAmount">,

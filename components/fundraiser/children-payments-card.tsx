@@ -22,9 +22,11 @@ const INITIAL_COUNT = 5;
 
 export function ChildrenPaymentsCard({
   items,
+  canPay,
   onPay,
 }: {
   items: PayableChild[];
+  canPay: boolean;
   onPay: (childId: number) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
@@ -98,7 +100,7 @@ export function ChildrenPaymentsCard({
                   </div>
                 </TableCell>
                 <TableCell className="pr-0 text-right">
-                  {child.amountDue > 0 && (
+                  {canPay && child.amountDue > 0 && (
                     <Button
                       variant="outline"
                       size="sm"

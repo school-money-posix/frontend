@@ -77,11 +77,13 @@ function ChildDetails({
           return payment ? [{ fundraiser, payment }] : [];
         })
       : null;
-  const arrears = payments?.reduce(
-    (sum, { fundraiser, payment }) =>
-      sum + getAmountDue(payment, fundraiser.amountPerChild),
-    0,
-  );
+  const arrears = payments
+    ?.filter(({ fundraiser }) => !fundraiser.closedAt)
+    .reduce(
+      (sum, { fundraiser, payment }) =>
+        sum + getAmountDue(payment, fundraiser.amountPerChild),
+      0,
+    );
 
   return (
     <>

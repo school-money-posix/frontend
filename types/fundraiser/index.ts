@@ -16,8 +16,11 @@ export type Fundraiser = {
   iban: string;
   balance: number;
   closedAt: string | null;
+  isBlocked: boolean;
   isTreasurer: boolean;
 };
+
+export type FundraiserStatus = "open" | "closed" | "blocked";
 
 export type PaymentStatus = "unpaid" | "partial" | "paid";
 
