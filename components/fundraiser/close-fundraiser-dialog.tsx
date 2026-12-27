@@ -141,8 +141,7 @@ function ClosingDetails({
       )}
       <p className="flex items-start gap-2 rounded-lg bg-destructive-muted px-3 py-2.5 text-xs text-destructive-muted-foreground">
         <LockSimpleIcon className="mt-0.5 size-4 shrink-0" />
-        This can&apos;t be undone. Parents will be notified about the closing
-        and their refunds.
+        This can&apos;t be undone.
       </p>
       {hasError && (
         <p role="alert" className="text-destructive">

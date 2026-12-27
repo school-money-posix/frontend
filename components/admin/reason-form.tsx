@@ -28,6 +28,7 @@ export function ReasonForm({
   onClose: () => void;
 }) {
   const id = useId();
+  const errorId = `${id}-error`;
   const {
     register,
     handleSubmit,
@@ -61,17 +62,13 @@ export function ReasonForm({
           id={id}
           rows={3}
           aria-invalid={!!errors.reason}
-          aria-describedby={`${id}-hint`}
+          aria-describedby={errors.reason ? errorId : undefined}
           className="min-h-20 shadow-none"
           {...register("reason")}
         />
-        {errors.reason ? (
-          <p id={`${id}-hint`} className="text-sm text-destructive">
+        {errors.reason && (
+          <p id={errorId} className="text-sm text-destructive">
             {errors.reason.message}
-          </p>
-        ) : (
-          <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-            The user will see the reason in an email.
           </p>
         )}
       </div>
