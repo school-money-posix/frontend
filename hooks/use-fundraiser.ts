@@ -10,7 +10,7 @@ import type {
 
 type FundraiserData = {
   fundraiser: FundraiserDetails;
-  payments: Payment[]
+  payments: Payment[];
   payouts: Payout[];
   invoices: Invoice[];
   classChildren: ClassChild[];

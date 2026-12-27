@@ -40,8 +40,15 @@ export function CloseFundraiserDialog({
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const changeOpen = (open: boolean) => {
+    setIsOpen(open);
+    if (open) {
+      onChanged();
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" className="px-4">
           <LockSimpleIcon />

@@ -61,6 +61,7 @@ export function PayoutFormFields({
           { message: notEnoughMoneyMessage },
           { shouldFocus: true },
         );
+        onChanged();
         return;
       }
       if (error instanceof Response && error.status === 409) {

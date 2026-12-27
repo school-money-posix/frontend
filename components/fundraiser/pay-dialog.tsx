@@ -30,7 +30,7 @@ import {
   formatCoinsToInput,
   parseAmountToCoins,
 } from "@/lib/amount";
-import { describeParents } from "@/lib/fundraiser";
+import { describeParents, FUNDRAISER_CHANGED } from "@/lib/fundraiser";
 import { cn } from "@/lib/utils";
 import type { Fundraiser, PayableChild } from "@/types/fundraiser";
 import {
@@ -203,9 +203,8 @@ function PayFormFields({
         return;
       }
       if (error instanceof Response && error.status === 409) {
-        setError("root", {
-          message: `The amount left to pay for ${child?.firstName} has changed. Check it and try again.`,
-        });
+        toast.error(FUNDRAISER_CHANGED);
+        onClose();
         onPaid();
         return;
       }
