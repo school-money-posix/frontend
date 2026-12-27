@@ -1,5 +1,6 @@
 import { PencilSimpleIcon, WalletIcon } from "@phosphor-icons/react";
 import Link from "next/link";
+import { DownloadReportButton } from "@/components/download-report-button";
 import { CloseFundraiserDialog } from "@/components/fundraiser/close-fundraiser-dialog";
 import { FundraiserLogo } from "@/components/fundraiser/fundraiser-logo";
 import { FundraiserStatusBadge } from "@/components/fundraiser/fundraiser-status-badge";
@@ -21,6 +22,7 @@ export function FundraiserHeader({
   onPay: () => void;
   onChanged: () => void;
 }) {
+  const isOpen = status === "open";
   const details = [
     `Class ${fundraiser.class.name}`,
     formatDateRange(fundraiser.startDate, fundraiser.endDate),
@@ -59,28 +61,29 @@ export function FundraiserHeader({
           <p className="text-sm text-muted-foreground">{details.join(" · ")}</p>
         </div>
       </div>
-      {status === "open" && (
-        <div className="flex flex-wrap gap-2">
-          {fundraiser.isTreasurer && (
-            <>
-              <Button asChild variant="outline" className="px-4">
-                <Link href={`/fundraisers/${fundraiser.id}/edit`}>
-                  <PencilSimpleIcon />
-                  Edit
-                </Link>
-              </Button>
-              <CloseFundraiserDialog
-                fundraiser={fundraiser}
-                onChanged={onChanged}
-              />
-            </>
-          )}
+      <div className="flex flex-wrap gap-2">
+        <DownloadReportButton path={`/fundraisers/${fundraiser.id}/report`} />
+        {isOpen && fundraiser.isTreasurer && (
+          <>
+            <Button asChild variant="outline" className="px-4">
+              <Link href={`/fundraisers/${fundraiser.id}/edit`}>
+                <PencilSimpleIcon />
+                Edit
+              </Link>
+            </Button>
+            <CloseFundraiserDialog
+              fundraiser={fundraiser}
+              onChanged={onChanged}
+            />
+          </>
+        )}
+        {isOpen && (
           <Button disabled={!canPay} onClick={onPay} className="px-4">
             <WalletIcon />
             Pay
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 }

@@ -45,6 +45,7 @@ export type Payment = {
   child: ClassPerson;
   paidBy: ClassPerson;
   amount: number;
+  isClosingRefund: boolean;
   createdAt: string;
 };
 
@@ -71,7 +72,8 @@ export type ClosingRefund = {
 
 export type HistoryEntry =
   | { type: "payment"; createdAt: string; payment: Payment }
-  | { type: "payout"; createdAt: string; payout: Payout };
+  | { type: "payout"; createdAt: string; payout: Payout }
+  | { type: "closing"; createdAt: string; refunds: Payment[] };
 
 export type FundraiserClass = {
   id: number;

@@ -1,7 +1,9 @@
 import {
+  ArrowCounterClockwiseIcon,
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   CaretRightIcon,
+  type Icon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { WithdrawDialog } from "@/components/fundraiser/withdraw-dialog";
@@ -9,7 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatCoinsToAmount, formatCoinsToSignedAmount } from "@/lib/amount";
 import { formatDate, formatDateTime } from "@/lib/date";
-import { buildHistory, findWithdrawablePayments } from "@/lib/fundraiser";
+import {
+  buildHistory,
+  findWithdrawablePayments,
+  sumAmounts,
+} from "@/lib/fundraiser";
 import { cn } from "@/lib/utils";
 import type { Fundraiser, Payment, Payout } from "@/types/fundraiser";
 
@@ -19,6 +25,7 @@ export function PaymentHistoryCard({
   fundraiser,
   payments,
   payouts,
+  closingRefunds,
   userId,
   canWithdraw,
   onWithdrawn,
@@ -26,13 +33,14 @@ export function PaymentHistoryCard({
   fundraiser: Fundraiser;
   payments: Payment[];
   payouts: Payout[];
+  closingRefunds: Payment[];
   userId: number;
   canWithdraw: boolean;
   onWithdrawn: () => void;
 }) {
   const [showAll, setShowAll] = useState(false);
   const withdrawable = findWithdrawablePayments(payments, userId);
-  const history = buildHistory(payments, payouts);
+  const history = buildHistory(payments, payouts, closingRefunds);
   const visible = showAll ? history : history.slice(0, INITIAL_COUNT);
   const hidden = history.length - visible.length;
 
@@ -51,6 +59,9 @@ export function PaymentHistoryCard({
       ) : (
         <ul className="flex flex-col divide-y border-t">
           {visible.map((entry) => {
+            if (entry.type === "closing") {
+              return <ClosingRow key="closing" refunds={entry.refunds} />;
+            }
             if (entry.type === "payout") {
               const { payout } = entry;
               return <PayoutRow key={`payout-${payout.id}`} payout={payout} />;
@@ -130,19 +141,35 @@ function PayoutRow({ payout }: { payout: Payout }) {
   );
 }
 
+function ClosingRow({ refunds }: { refunds: Payment[] }) {
+  const payersCount = new Set(refunds.map(({ paidBy }) => paidBy.id)).size;
+  const payers = `${payersCount} ${payersCount === 1 ? "payer" : "payers"}`;
+
+  return (
+    <HistoryRow
+      icon={ArrowCounterClockwiseIcon}
+      title="Surplus returned to payers"
+      details={`${payers} · ${formatDate(refunds[0].createdAt)}`}
+      amount={sumAmounts(refunds)}
+    />
+  );
+}
+
 function HistoryRow({
+  icon,
   title,
   details,
   amount,
   action,
 }: {
+  icon?: Icon;
   title: string;
   details: string;
   amount: number;
   action?: React.ReactNode;
 }) {
   const isIncoming = amount > 0;
-  const Icon = isIncoming ? ArrowDownLeftIcon : ArrowUpRightIcon;
+  const RowIcon = icon ?? (isIncoming ? ArrowDownLeftIcon : ArrowUpRightIcon);
 
   return (
     <li className="flex items-center gap-3 py-3">
@@ -154,7 +181,7 @@ function HistoryRow({
             : "bg-muted text-muted-foreground",
         )}
       >
-        <Icon className="size-4" />
+        <RowIcon className="size-4" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="font-medium wrap-anywhere">{title}</span>

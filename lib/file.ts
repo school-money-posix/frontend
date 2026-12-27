@@ -26,3 +26,12 @@ export function saveFile(blob: Blob, name: string) {
   link.click();
   URL.revokeObjectURL(url);
 }
+
+export function getFileName(res: Response) {
+  const header = res.headers.get("Content-Disposition") ?? "";
+  const encoded = header.match(/filename\*=utf-8''([^;]+)/i)?.[1];
+  if (encoded) {
+    return decodeURIComponent(encoded);
+  }
+  return header.match(/filename="?([^"]+)/i)?.[1] ?? "report.pdf";
+}

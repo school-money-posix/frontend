@@ -29,6 +29,10 @@ export function countPaidChildren(children: FundraiserChild[]) {
   return children.filter((child) => child.status === "paid").length;
 }
 
+export function sumAmounts(payments: Payment[]) {
+  return payments.reduce((sum, { amount }) => sum + amount, 0);
+}
+
 export function sumPaidByUser(payments: Payment[], userId: number) {
   const paid = new Map<number, number>();
   for (const { child, paidBy, amount } of payments) {
@@ -59,6 +63,7 @@ export function findWithdrawablePayments(payments: Payment[], userId: number) {
 export function buildHistory(
   payments: Payment[],
   payouts: Payout[],
+  closingRefunds: Payment[],
 ): HistoryEntry[] {
   const entries: HistoryEntry[] = [
     ...payments.map((payment) => ({
@@ -72,6 +77,13 @@ export function buildHistory(
       payout,
     })),
   ];
+  if (closingRefunds.length > 0) {
+    entries.push({
+      type: "closing",
+      createdAt: closingRefunds[0].createdAt,
+      refunds: closingRefunds,
+    });
+  }
   return entries.sort(
     (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
   );

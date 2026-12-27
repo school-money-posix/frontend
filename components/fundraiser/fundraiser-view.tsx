@@ -3,6 +3,7 @@
 import { notFound } from "next/navigation";
 import { useState } from "react";
 import { ChildrenPaymentsCard } from "@/components/fundraiser/children-payments-card";
+import { ClosedBanner } from "@/components/fundraiser/closed-banner";
 import { DescriptionCard } from "@/components/fundraiser/description-card";
 import { FundraiserAccountCard } from "@/components/fundraiser/fundraiser-account-card";
 import { FundraiserHeader } from "@/components/fundraiser/fundraiser-header";
@@ -17,6 +18,7 @@ import { useFundraiser } from "@/hooks/use-fundraiser";
 import {
   getAmountDue,
   getFundraiserStatus,
+  sumAmounts,
   sumPaidByUser,
 } from "@/lib/fundraiser";
 import type { PayableChild } from "@/types/fundraiser";
@@ -40,9 +42,16 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
       </p>
     );
   }
-  const { fundraiser, payments, payouts, invoices, classChildren } = state.data;
+  const { fundraiser, payouts, invoices, classChildren } = state.data;
   const status = getFundraiserStatus(fundraiser);
   const isOpen = status === "open";
+  const isClosed = status === "closed";
+  const payments = state.data.payments.filter(
+    (payment) => !payment.isClosingRefund,
+  );
+  const closingRefunds = state.data.payments.filter(
+    (payment) => payment.isClosingRefund,
+  );
   const parentsByChild = new Map(
     classChildren.map((child) => [child.id, child.parents]),
   );
@@ -74,6 +83,12 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
         onPay={() => setPayment({ childId: null })}
         onChanged={afterChange}
       />
+      {fundraiser.closedAt && (
+        <ClosedBanner
+          closedAt={fundraiser.closedAt}
+          surplus={-sumAmounts(closingRefunds)}
+        />
+      )}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           <DescriptionCard fundraiser={fundraiser} />
@@ -86,13 +101,14 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
             fundraiser={fundraiser}
             payments={payments}
             payouts={payouts}
+            closingRefunds={closingRefunds}
             userId={user.id}
             canWithdraw={isOpen && fundraiser.paidOutAmount === 0}
             onWithdrawn={afterChange}
           />
         </div>
         <div className="flex flex-col gap-6 max-xl:order-first">
-          {fundraiser.isTreasurer && (
+          {fundraiser.isTreasurer && !isClosed && (
             <FundraiserAccountCard
               fundraiser={fundraiser}
               lastInvoice={invoices[0]}
@@ -103,7 +119,9 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
           <ProgressCard
             fundraiser={fundraiser}
             items={items}
+            isClosed={isClosed}
             paidByMe={sumPaidByUser(payments, user.id)}
+            refundsToMe={sumPaidByUser(closingRefunds, user.id)}
           />
           <InvoicesCard
             fundraiserId={fundraiser.id}
