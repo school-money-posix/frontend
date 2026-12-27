@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRequest } from "@/hooks/use-request";
 import type { ClassChild } from "@/types/class";
-import type { FundraiserDetails, Payment } from "@/types/fundraiser";
+import type { FundraiserDetails, Payment, Payout } from "@/types/fundraiser";
 
 type FundraiserData = {
   fundraiser: FundraiserDetails;
   payments: Payment[];
+  payouts: Payout[];
   classChildren: ClassChild[];
 };
 
@@ -32,11 +33,12 @@ export function useFundraiser(fundraiserId: number) {
       const fundraiser = await get<FundraiserDetails>(
         `/fundraisers/${fundraiserId}`,
       );
-      const [payments, classChildren] = await Promise.all([
+      const [payments, payouts, classChildren] = await Promise.all([
         get<Payment[]>(`/fundraisers/${fundraiserId}/payments`),
+        get<Payout[]>(`/fundraisers/${fundraiserId}/payouts`),
         get<ClassChild[]>(`/classes/${fundraiser.class.id}/children`),
       ]);
-      return { fundraiser, payments, classChildren };
+      return { fundraiser, payments, payouts, classChildren };
     };
 
     load()

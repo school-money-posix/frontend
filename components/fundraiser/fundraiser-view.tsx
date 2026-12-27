@@ -39,7 +39,7 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
       </p>
     );
   }
-  const { fundraiser, payments, classChildren } = state.data;
+  const { fundraiser, payments, payouts, classChildren } = state.data;
   const status = getFundraiserStatus(fundraiser);
   const isOpen = status === "open";
   const parentsByChild = new Map(
@@ -83,6 +83,7 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
           <PaymentHistoryCard
             fundraiser={fundraiser}
             payments={payments}
+            payouts={payouts}
             userId={user.id}
             canWithdraw={isOpen && fundraiser.paidOutAmount === 0}
             onWithdrawn={afterChange}

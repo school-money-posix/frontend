@@ -28,11 +28,19 @@ export function FundraiserAccountCard({
         </span>
         <CopyIbanButton iban={fundraiser.iban} />
       </div>
-      <dl className="flex justify-between gap-2">
-        <dt className="text-muted-foreground">Payments</dt>
-        <dd className="font-medium text-accent-foreground">
-          {formatCoinsToSignedAmount(fundraiser.collectedAmount)}
-        </dd>
+      <dl className="flex flex-col gap-3">
+        <div className="flex justify-between gap-2">
+          <dt className="text-muted-foreground">Payments</dt>
+          <dd className="font-medium text-accent-foreground">
+            {formatCoinsToSignedAmount(fundraiser.collectedAmount)}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-2">
+          <dt className="text-muted-foreground">Payouts</dt>
+          <dd className="font-medium">
+            {formatCoinsToSignedAmount(-fundraiser.paidOutAmount)}
+          </dd>
+        </div>
       </dl>
     </Card>
   );

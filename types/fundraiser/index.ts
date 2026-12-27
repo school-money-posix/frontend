@@ -48,6 +48,17 @@ export type Payment = {
   createdAt: string;
 };
 
+export type Payout = {
+  id: number;
+  amount: number;
+  title: string;
+  createdAt: string;
+};
+
+export type HistoryEntry =
+  | { type: "payment"; createdAt: string; payment: Payment }
+  | { type: "payout"; createdAt: string; payout: Payout };
+
 export type FundraiserClass = {
   id: number;
   name: string;

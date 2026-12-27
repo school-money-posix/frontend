@@ -2,8 +2,10 @@ import type {
   Fundraiser,
   FundraiserChild,
   FundraiserStatus,
+  HistoryEntry,
   PayableChild,
   Payment,
+  Payout,
 } from "@/types/fundraiser";
 
 export function getFundraiserStatus(fundraiser: Fundraiser): FundraiserStatus {
@@ -49,6 +51,27 @@ export function findWithdrawablePayments(payments: Payment[], userId: number) {
     }
   }
   return withdrawable;
+}
+
+export function buildHistory(
+  payments: Payment[],
+  payouts: Payout[],
+): HistoryEntry[] {
+  const entries: HistoryEntry[] = [
+    ...payments.map((payment) => ({
+      type: "payment" as const,
+      createdAt: payment.createdAt,
+      payment,
+    })),
+    ...payouts.map((payout) => ({
+      type: "payout" as const,
+      createdAt: payout.createdAt,
+      payout,
+    })),
+  ];
+  return entries.sort(
+    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  );
 }
 
 export function describeParents(child: PayableChild) {
