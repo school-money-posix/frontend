@@ -7,10 +7,45 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "@phosphor-icons/react"
 
+const DialogLockContext = React.createContext<{
+  isLocked: boolean
+  setIsLocked: (isLocked: boolean) => void
+} | null>(null)
+
+const useDialogLock = () => React.use(DialogLockContext)!
+
 function Dialog({
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  const [isLocked, setIsLocked] = React.useState(false)
+
+  const changeOpen = (open: boolean) => {
+    if (open || !isLocked) {
+      onOpenChange?.(open)
+    }
+  }
+
+  return (
+    <DialogLockContext value={{ isLocked, setIsLocked }}>
+      <DialogPrimitive.Root
+        data-slot="dialog"
+        onOpenChange={changeOpen}
+        {...props}
+      />
+    </DialogLockContext>
+  )
+}
+
+function DialogLock({ active }: { active: boolean }) {
+  const { setIsLocked } = useDialogLock()
+
+  React.useLayoutEffect(() => {
+    setIsLocked(active)
+    return () => setIsLocked(false)
+  }, [active, setIsLocked])
+
+  return null
 }
 
 function DialogTrigger({
@@ -158,8 +193,10 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogOverlay,
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  useDialogLock,
 }

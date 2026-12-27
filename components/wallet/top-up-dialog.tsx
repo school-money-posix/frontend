@@ -18,6 +18,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -114,6 +115,7 @@ function TopUpFormFields({ onClose }: { onClose: () => void }) {
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <DialogLock active={isSubmitting} />
       <div className="flex flex-col gap-2">
         <FormField
           label="Amount"

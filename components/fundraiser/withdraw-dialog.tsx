@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -73,6 +74,7 @@ export function WithdrawDialog({
         </Button>
       </DialogTrigger>
       <DialogContent>
+        <DialogLock active={isWithdrawing} />
         <DialogHeader>
           <DialogTitle className="text-base">Withdraw payment?</DialogTitle>
           <DialogDescription>

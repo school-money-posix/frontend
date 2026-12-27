@@ -15,6 +15,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -81,6 +82,7 @@ function CreateClassFormFields({ onClose }: { onClose: () => void }) {
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <DialogLock active={isSubmitting} />
       <FormField
         label="Class name"
         autoComplete="off"

@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -43,6 +44,7 @@ export function RemoveChildDialog({
       return;
     }
     toast.success(`${child.firstName} was removed from the class`);
+    setIsRemoving(false);
     setIsOpen(false);
     onRemoved();
   };
@@ -62,6 +64,7 @@ export function RemoveChildDialog({
         )}
       </DialogTrigger>
       <DialogContent>
+        <DialogLock active={isRemoving} />
         <DialogHeader>
           <DialogTitle className="text-base">Remove from class</DialogTitle>
           <DialogDescription>

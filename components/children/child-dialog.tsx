@@ -14,6 +14,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -157,6 +158,7 @@ function ChildFormFields({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <DialogLock active={isSubmitting} />
       <AvatarUpload
         person={{ firstName, lastName, avatarUrl: child?.avatarUrl ?? null }}
         avatar={photo}

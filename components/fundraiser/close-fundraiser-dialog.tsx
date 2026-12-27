@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -104,6 +105,7 @@ function ClosingDetails({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <DialogLock active={isClosing} />
       <dl className="flex flex-col gap-3 rounded-lg bg-muted p-4">
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">Collected</dt>

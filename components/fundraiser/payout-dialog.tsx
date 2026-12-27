@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  useDialogLock,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWallet } from "@/contexts/walletContext";
@@ -80,6 +81,7 @@ function PayoutTabs({
   onClose: () => void;
 }) {
   const { wallet } = useWallet();
+  const { isLocked } = useDialogLock();
   const { id, balance, paidOutAmount } = fundraiser;
 
   const payoutAmounts = [{ label: "Whole balance", amount: balance }];
@@ -111,14 +113,14 @@ function PayoutTabs({
         <TabsList aria-labelledby="payout-direction" className="w-full">
           <TabsTrigger
             value="payout"
-            disabled={balance === 0}
+            disabled={isLocked || balance === 0}
             className="max-sm:text-xs"
           >
             Pay out from account
           </TabsTrigger>
           <TabsTrigger
             value="return"
-            disabled={paidOutAmount === 0}
+            disabled={isLocked || paidOutAmount === 0}
             className="max-sm:text-xs"
           >
             Return to account

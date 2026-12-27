@@ -4,7 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
+import { DialogFooter, DialogLock } from "@/components/ui/dialog";
 import { useRequest } from "@/hooks/use-request";
 import {
   formatCoinsToAmount,
@@ -84,6 +84,7 @@ export function PayoutFormFields({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <DialogLock active={isSubmitting} />
       <div className="flex flex-col gap-2">
         <FormField
           label="Amount"

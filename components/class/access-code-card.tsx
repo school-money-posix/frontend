@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -102,6 +103,7 @@ function NewCodeDialog({
         </Button>
       </DialogTrigger>
       <DialogContent>
+        <DialogLock active={isWorking} />
         <DialogHeader>
           <DialogTitle className="text-base">Generate a new code?</DialogTitle>
           <DialogDescription>
