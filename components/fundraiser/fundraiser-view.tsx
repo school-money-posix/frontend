@@ -99,7 +99,12 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
             items={items}
             paidByMe={sumPaidByUser(payments, user.id)}
           />
-          <InvoicesCard fundraiserId={fundraiser.id} invoices={invoices} />
+          <InvoicesCard
+            fundraiserId={fundraiser.id}
+            invoices={invoices}
+            canAdd={isOpen && fundraiser.isTreasurer}
+            onChanged={afterChange}
+          />
         </div>
       </div>
       <PayDialog

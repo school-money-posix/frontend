@@ -1,6 +1,7 @@
 import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AddInvoiceDialog } from "@/components/fundraiser/add-invoice-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useRequest } from "@/hooks/use-request";
@@ -13,13 +14,22 @@ import { INVOICE_EXTENSIONS } from "@/types/fundraiser/forms";
 export function InvoicesCard({
   fundraiserId,
   invoices,
+  canAdd,
+  onChanged,
 }: {
   fundraiserId: number;
   invoices: Invoice[];
+  canAdd: boolean;
+  onChanged: () => void;
 }) {
   return (
     <Card className="gap-4 px-6">
-      <h2 className="text-base font-medium">Invoices</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-medium">Invoices</h2>
+        {canAdd && (
+          <AddInvoiceDialog fundraiserId={fundraiserId} onChanged={onChanged} />
+        )}
+      </div>
       {invoices.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           No invoices yet.

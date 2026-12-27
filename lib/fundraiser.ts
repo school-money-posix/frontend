@@ -8,6 +8,9 @@ import type {
   Payout,
 } from "@/types/fundraiser";
 
+export const FUNDRAISER_CHANGED =
+  "The fundraiser has changed in the meantime. Check it and try again.";
+
 export function getFundraiserStatus(fundraiser: Fundraiser): FundraiserStatus {
   if (fundraiser.closedAt) {
     return "closed";
