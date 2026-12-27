@@ -1,5 +1,6 @@
 import { PencilSimpleIcon, WalletIcon } from "@phosphor-icons/react";
 import Link from "next/link";
+import { CloseFundraiserDialog } from "@/components/fundraiser/close-fundraiser-dialog";
 import { FundraiserLogo } from "@/components/fundraiser/fundraiser-logo";
 import { FundraiserStatusBadge } from "@/components/fundraiser/fundraiser-status-badge";
 import { Button } from "@/components/ui/button";
@@ -12,11 +13,13 @@ export function FundraiserHeader({
   status,
   canPay,
   onPay,
+  onChanged,
 }: {
   fundraiser: Fundraiser;
   status: FundraiserStatus;
   canPay: boolean;
   onPay: () => void;
+  onChanged: () => void;
 }) {
   const details = [
     `Class ${fundraiser.class.name}`,
@@ -59,12 +62,18 @@ export function FundraiserHeader({
       {status === "open" && (
         <div className="flex flex-wrap gap-2">
           {fundraiser.isTreasurer && (
-            <Button asChild variant="outline" className="px-4">
-              <Link href={`/fundraisers/${fundraiser.id}/edit`}>
-                <PencilSimpleIcon />
-                Edit
-              </Link>
-            </Button>
+            <>
+              <Button asChild variant="outline" className="px-4">
+                <Link href={`/fundraisers/${fundraiser.id}/edit`}>
+                  <PencilSimpleIcon />
+                  Edit
+                </Link>
+              </Button>
+              <CloseFundraiserDialog
+                fundraiser={fundraiser}
+                onChanged={onChanged}
+              />
+            </>
           )}
           <Button disabled={!canPay} onClick={onPay} className="px-4">
             <WalletIcon />

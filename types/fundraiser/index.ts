@@ -62,6 +62,13 @@ export type Invoice = {
   date: string;
 };
 
+export type ClosingRefund = {
+  child: ClassPerson;
+  paidBy: ClassPerson;
+  paidAmount: number;
+  amount: number;
+};
+
 export type HistoryEntry =
   | { type: "payment"; createdAt: string; payment: Payment }
   | { type: "payout"; createdAt: string; payout: Payout };

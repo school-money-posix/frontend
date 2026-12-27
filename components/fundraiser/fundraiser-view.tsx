@@ -72,6 +72,7 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
         status={status}
         canPay={items.some((child) => child.amountDue > 0)}
         onPay={() => setPayment({ childId: null })}
+        onChanged={afterChange}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
