@@ -22,10 +22,12 @@ const INITIAL_COUNT = 5;
 
 export function ChildrenPaymentsCard({
   items,
+  isClosed,
   canPay,
   onPay,
 }: {
   items: PayableChild[];
+  isClosed: boolean;
   canPay: boolean;
   onPay: (childId: number) => void;
 }) {
@@ -91,7 +93,7 @@ export function ChildrenPaymentsCard({
                     child.amountDue === 0 && "text-muted-foreground",
                   )}
                 >
-                  {formatCoinsToAmount(child.amountDue)}
+                  {isClosed ? "—" : formatCoinsToAmount(child.amountDue)}
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-1">

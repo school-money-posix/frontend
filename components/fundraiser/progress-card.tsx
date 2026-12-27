@@ -10,15 +10,11 @@ import type { Fundraiser, PayableChild } from "@/types/fundraiser";
 export function ProgressCard({
   fundraiser,
   items,
-  isClosed,
   paidByMe,
-  refundsToMe,
 }: {
   fundraiser: Fundraiser;
   items: PayableChild[];
-  isClosed: boolean;
   paidByMe: Map<number, number>;
-  refundsToMe: Map<number, number>;
 }) {
   const { collectedAmount, targetAmount } = fundraiser;
   const percent =
@@ -61,9 +57,7 @@ export function ProgressCard({
           <MyChildNote
             key={child.id}
             child={child}
-            isClosed={isClosed}
             paidByMe={paidByMe.get(child.id) ?? 0}
-            refunded={-(refundsToMe.get(child.id) ?? 0)}
           />
         ))}
     </Card>
@@ -81,27 +75,21 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function MyChildNote({
   child,
-  isClosed,
   paidByMe,
-  refunded,
 }: {
   child: PayableChild;
-  isClosed: boolean;
   paidByMe: number;
-  refunded: number;
 }) {
   const isPaid = child.status === "paid";
   const name = `${child.firstName} ${child.lastName}`;
   const Icon = isPaid ? CheckIcon : ClockIcon;
-  const missing = isClosed
-    ? "not fully paid"
-    : `${formatCoinsToAmount(child.amountDue)} left to pay`;
-  const title = `${name} — ${isPaid ? "paid" : missing}`;
-  const paid = `You paid ${formatCoinsToAmount(paidByMe)}`;
+  const title = isPaid
+    ? `${name} — paid`
+    : `${name} — ${formatCoinsToAmount(child.amountDue)} left to pay`;
   const details =
-    refunded > 0
-      ? `${paid} · ${formatCoinsToAmount(refunded)} refunded`
-      : `${paid} from your wallet`;
+    paidByMe > 0
+      ? `You paid ${formatCoinsToAmount(paidByMe)} from your wallet`
+      : null;
 
   return (
     <div
@@ -115,7 +103,7 @@ function MyChildNote({
       <Icon className="mt-0.5 size-4 shrink-0" />
       <div className="flex flex-col gap-0.5">
         <span className="font-medium">{title}</span>
-        {paidByMe > 0 && <span className="text-xs">{details}</span>}
+        {details && <span className="text-xs">{details}</span>}
       </div>
     </div>
   );

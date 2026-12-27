@@ -60,7 +60,13 @@ export function PaymentHistoryCard({
         <ul className="flex flex-col divide-y border-t">
           {visible.map((entry) => {
             if (entry.type === "closing") {
-              return <ClosingRow key="closing" refunds={entry.refunds} />;
+              return (
+                <ClosingRow
+                  key="closing"
+                  refunds={entry.refunds}
+                  userId={userId}
+                />
+              );
             }
             if (entry.type === "payout") {
               const { payout } = entry;
@@ -141,15 +147,28 @@ function PayoutRow({ payout }: { payout: Payout }) {
   );
 }
 
-function ClosingRow({ refunds }: { refunds: Payment[] }) {
+function ClosingRow({
+  refunds,
+  userId,
+}: {
+  refunds: Payment[];
+  userId: number;
+}) {
   const payersCount = new Set(refunds.map(({ paidBy }) => paidBy.id)).size;
-  const payers = `${payersCount} ${payersCount === 1 ? "payer" : "payers"}`;
+  const myRefunds = refunds.filter(({ paidBy }) => paidBy.id === userId);
+  const details = [
+    `${payersCount} ${payersCount === 1 ? "payer" : "payers"}`,
+    ...(myRefunds.length > 0
+      ? [`you got back ${formatCoinsToAmount(-sumAmounts(myRefunds))}`]
+      : []),
+    formatDate(refunds[0].createdAt),
+  ];
 
   return (
     <HistoryRow
       icon={ArrowCounterClockwiseIcon}
       title="Surplus returned to payers"
-      details={`${payers} · ${formatDate(refunds[0].createdAt)}`}
+      details={details.join(" · ")}
       amount={sumAmounts(refunds)}
     />
   );

@@ -21,6 +21,7 @@ import {
   sumAmounts,
   sumPaidByUser,
 } from "@/lib/fundraiser";
+import { cn } from "@/lib/utils";
 import type { PayableChild } from "@/types/fundraiser";
 
 export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
@@ -62,9 +63,10 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
         ...child,
         parents,
         isMine: parents.some((parent) => parent.id === user.id),
-        amountDue: child.hasLeft
-          ? 0
-          : getAmountDue(child, fundraiser.amountPerChild),
+        amountDue:
+          isClosed || child.hasLeft
+            ? 0
+            : getAmountDue(child, fundraiser.amountPerChild),
       };
     })
     .sort((a, b) => Number(b.isMine) - Number(a.isMine));
@@ -94,6 +96,7 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
           <DescriptionCard fundraiser={fundraiser} />
           <ChildrenPaymentsCard
             items={items}
+            isClosed={isClosed}
             canPay={isOpen}
             onPay={(childId) => setPayment({ childId })}
           />
@@ -107,7 +110,12 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
             onWithdrawn={afterChange}
           />
         </div>
-        <div className="flex flex-col gap-6 max-xl:order-first">
+        <div
+          className={cn(
+            "flex flex-col gap-6",
+            !isClosed && "max-xl:order-first",
+          )}
+        >
           {fundraiser.isTreasurer && !isClosed && (
             <FundraiserAccountCard
               fundraiser={fundraiser}
@@ -116,13 +124,13 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
               onChanged={afterChange}
             />
           )}
-          <ProgressCard
-            fundraiser={fundraiser}
-            items={items}
-            isClosed={isClosed}
-            paidByMe={sumPaidByUser(payments, user.id)}
-            refundsToMe={sumPaidByUser(closingRefunds, user.id)}
-          />
+          {!isClosed && (
+            <ProgressCard
+              fundraiser={fundraiser}
+              items={items}
+              paidByMe={sumPaidByUser(payments, user.id)}
+            />
+          )}
           <InvoicesCard
             fundraiserId={fundraiser.id}
             invoices={invoices}
