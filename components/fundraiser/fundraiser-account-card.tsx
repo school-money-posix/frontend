@@ -1,14 +1,21 @@
 import { CopyIbanButton } from "@/components/copy-iban-button";
+import { PayoutDialog } from "@/components/fundraiser/payout-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatCoinsToAmount, formatCoinsToSignedAmount } from "@/lib/amount";
 import { formatIban } from "@/lib/iban";
-import type { Fundraiser } from "@/types/fundraiser";
+import type { Fundraiser, Invoice } from "@/types/fundraiser";
 
 export function FundraiserAccountCard({
   fundraiser,
+  lastInvoice,
+  canPayOut,
+  onChanged,
 }: {
   fundraiser: Fundraiser;
+  lastInvoice?: Invoice;
+  canPayOut: boolean;
+  onChanged: () => void;
 }) {
   return (
     <Card className="gap-4 px-6">
@@ -28,12 +35,27 @@ export function FundraiserAccountCard({
         </span>
         <CopyIbanButton iban={fundraiser.iban} />
       </div>
-      <dl className="flex justify-between gap-2">
-        <dt className="text-muted-foreground">Payments</dt>
-        <dd className="font-medium text-accent-foreground">
-          {formatCoinsToSignedAmount(fundraiser.collectedAmount)}
-        </dd>
+      <dl className="flex flex-col gap-3">
+        <div className="flex justify-between gap-2">
+          <dt className="text-muted-foreground">Payments</dt>
+          <dd className="font-medium text-accent-foreground">
+            {formatCoinsToSignedAmount(fundraiser.collectedAmount)}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-2">
+          <dt className="text-muted-foreground">Payouts</dt>
+          <dd className="font-medium">
+            {formatCoinsToSignedAmount(-fundraiser.paidOutAmount)}
+          </dd>
+        </div>
       </dl>
+      {canPayOut && (
+        <PayoutDialog
+          fundraiser={fundraiser}
+          lastInvoice={lastInvoice}
+          onChanged={onChanged}
+        />
+      )}
     </Card>
   );
 }

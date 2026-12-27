@@ -1,10 +1,11 @@
 "use client";
 
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FundraiserForm } from "@/components/fundraiser/fundraiser-form";
 import { FundraiserPageHeader } from "@/components/fundraiser/fundraiser-page-header";
 import { LoadingScreen } from "@/components/loading-screen";
 import { useResource } from "@/hooks/use-resource";
+import { getFundraiserStatus } from "@/lib/fundraiser";
 import type { Fundraiser } from "@/types/fundraiser";
 import { OnlyTreasurer } from "./only-treasurer";
 
@@ -27,6 +28,9 @@ export function EditFundraiserView({ fundraiserId }: { fundraiserId: number }) {
   const fundraiser = loaded.data;
   if (!fundraiser.isTreasurer) {
     return <OnlyTreasurer />;
+  }
+  if (getFundraiserStatus(fundraiser) !== "open") {
+    redirect(`/fundraisers/${fundraiser.id}`);
   }
 
   return (

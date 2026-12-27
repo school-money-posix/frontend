@@ -16,6 +16,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -118,6 +119,7 @@ function ContactPicker({
 
   return (
     <div className="flex flex-col gap-4">
+      <DialogLock active={isStarting} />
       <SearchInput
         value={search}
         onChange={(event) => setSearch(event.target.value)}

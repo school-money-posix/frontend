@@ -3,6 +3,7 @@
 import { ProhibitIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { RemoveChildDialog } from "@/components/class/remove-child-dialog";
+import { DownloadReportButton } from "@/components/download-report-button";
 import { PaymentStatusBadge } from "@/components/fundraiser/payment-status-badge";
 import { MessageButton } from "@/components/message-button";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,8 @@ function ChildDetails({
   onClose: () => void;
   onRemoved: () => void;
 }) {
+  const canDownloadReport =
+    classDetails.isTreasurer || child.parents.some(({ id }) => id === userId);
   const payments =
     fundraisers?.status === "ready"
       ? fundraisers.fundraisers.flatMap((fundraiser) => {
@@ -77,11 +80,13 @@ function ChildDetails({
           return payment ? [{ fundraiser, payment }] : [];
         })
       : null;
-  const arrears = payments?.reduce(
-    (sum, { fundraiser, payment }) =>
-      sum + getAmountDue(payment, fundraiser.amountPerChild),
-    0,
-  );
+  const arrears = payments
+    ?.filter(({ fundraiser }) => !fundraiser.closedAt)
+    .reduce(
+      (sum, { fundraiser, payment }) =>
+        sum + getAmountDue(payment, fundraiser.amountPerChild),
+      0,
+    );
 
   return (
     <>
@@ -179,9 +184,14 @@ function ChildDetails({
             onRemoved={onRemoved}
           />
         )}
-        <Button type="button" onClick={onClose} className="px-4">
-          Close
-        </Button>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          {canDownloadReport && (
+            <DownloadReportButton path={`/children/${child.id}/report`} />
+          )}
+          <Button type="button" onClick={onClose} className="px-4">
+            Close
+          </Button>
+        </div>
       </DialogFooter>
     </>
   );

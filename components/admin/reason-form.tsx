@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
+import { DialogFooter, DialogLock } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -28,6 +28,7 @@ export function ReasonForm({
   onClose: () => void;
 }) {
   const id = useId();
+  const errorId = `${id}-error`;
   const {
     register,
     handleSubmit,
@@ -52,6 +53,7 @@ export function ReasonForm({
       onSubmit={handleSubmit(submitReason)}
       className="flex flex-col gap-4"
     >
+      <DialogLock active={isSubmitting} />
       <div className="flex flex-col gap-2">
         <Label htmlFor={id} className="leading-5">
           {label}
@@ -60,17 +62,13 @@ export function ReasonForm({
           id={id}
           rows={3}
           aria-invalid={!!errors.reason}
-          aria-describedby={`${id}-hint`}
+          aria-describedby={errors.reason ? errorId : undefined}
           className="min-h-20 shadow-none"
           {...register("reason")}
         />
-        {errors.reason ? (
-          <p id={`${id}-hint`} className="text-sm text-destructive">
+        {errors.reason && (
+          <p id={errorId} className="text-sm text-destructive">
             {errors.reason.message}
-          </p>
-        ) : (
-          <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-            The user will see the reason in an email.
           </p>
         )}
       </div>

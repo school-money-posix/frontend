@@ -13,6 +13,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -157,6 +158,7 @@ function JoinClassForm({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <DialogLock active={isSubmitting} />
       <div className="flex flex-col gap-2">
         <Label htmlFor={childId} className="leading-5">
           Child

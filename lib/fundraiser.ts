@@ -1,8 +1,22 @@
 import type {
+  Fundraiser,
   FundraiserChild,
+  FundraiserStatus,
+  HistoryEntry,
   PayableChild,
   Payment,
+  Payout,
 } from "@/types/fundraiser";
+
+export const FUNDRAISER_CHANGED =
+  "The fundraiser has changed in the meantime. Check it and try again.";
+
+export function getFundraiserStatus(fundraiser: Fundraiser): FundraiserStatus {
+  if (fundraiser.closedAt) {
+    return "closed";
+  }
+  return fundraiser.isBlocked ? "blocked" : "open";
+}
 
 export function getAmountDue(
   child: Pick<FundraiserChild, "paidAmount">,
@@ -13,6 +27,10 @@ export function getAmountDue(
 
 export function countPaidChildren(children: FundraiserChild[]) {
   return children.filter((child) => child.status === "paid").length;
+}
+
+export function sumAmounts(payments: Payment[]) {
+  return payments.reduce((sum, { amount }) => sum + amount, 0);
 }
 
 export function sumPaidByUser(payments: Payment[], userId: number) {
@@ -40,6 +58,35 @@ export function findWithdrawablePayments(payments: Payment[], userId: number) {
     }
   }
   return withdrawable;
+}
+
+export function buildHistory(
+  payments: Payment[],
+  payouts: Payout[],
+  closingRefunds: Payment[],
+): HistoryEntry[] {
+  const entries: HistoryEntry[] = [
+    ...payments.map((payment) => ({
+      type: "payment" as const,
+      createdAt: payment.createdAt,
+      payment,
+    })),
+    ...payouts.map((payout) => ({
+      type: "payout" as const,
+      createdAt: payout.createdAt,
+      payout,
+    })),
+  ];
+  if (closingRefunds.length > 0) {
+    entries.push({
+      type: "closing",
+      createdAt: closingRefunds[0].createdAt,
+      refunds: closingRefunds,
+    });
+  }
+  return entries.sort(
+    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  );
 }
 
 export function describeParents(child: PayableChild) {

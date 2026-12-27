@@ -1,10 +1,19 @@
 import * as z from "zod";
 import { formatCoinsToAmount, parseAmountToCoins } from "@/lib/amount";
-import { amountText } from "@/types/wallet/forms";
+import { amountText, MAX_TRANSFER_TITLE_LENGTH } from "@/types/wallet/forms";
 
 export const MAX_GOAL_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 1000;
 export const MAX_AMOUNT_PER_CHILD_COINS = 10_000_000;
+export const MAX_INVOICE_DESCRIPTION_LENGTH = 140;
+
+const MAX_INVOICE_BYTES = 10 * 1024 * 1024;
+
+export const INVOICE_EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+};
 
 export const fundraiserSchema = z
   .object({
@@ -83,3 +92,70 @@ export function createPaySchema({
 }
 
 export type PayForm = z.infer<ReturnType<typeof createPaySchema>>;
+
+export const invoiceSchema = z.object({
+  file: z
+    .file("Choose a file")
+    .min(1, "The file is empty")
+    .max(MAX_INVOICE_BYTES, "File must be at most 10 MB")
+    .mime(Object.keys(INVOICE_EXTENSIONS), "Choose a PDF, JPG or PNG file"),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Enter a description")
+    .max(
+      MAX_INVOICE_DESCRIPTION_LENGTH,
+      `Description must be at most ${MAX_INVOICE_DESCRIPTION_LENGTH} characters`,
+    ),
+  amount: amountText.pipe(
+    z.number().min(1, "Amount must be greater than zero"),
+  ),
+  date: z.iso.date("Enter the invoice date"),
+});
+
+export type InvoiceForm = z.infer<typeof invoiceSchema>;
+
+const operationTitle = z
+  .string()
+  .trim()
+  .min(1, "Enter a title")
+  .max(
+    MAX_TRANSFER_TITLE_LENGTH,
+    `Title must be at most ${MAX_TRANSFER_TITLE_LENGTH} characters`,
+  );
+
+export function createPayoutSchema(balance: number) {
+  return z.object({
+    amount: amountText.pipe(
+      z
+        .number()
+        .min(1, "Amount must be greater than zero")
+        .max(balance, "There isn't enough money in the fundraiser account"),
+    ),
+    title: operationTitle,
+  });
+}
+
+export function createReturnSchema({
+  paidOutAmount,
+  walletBalance,
+}: {
+  paidOutAmount: number;
+  walletBalance: number;
+}) {
+  return z.object({
+    amount: amountText.pipe(
+      z
+        .number()
+        .min(1, "Amount must be greater than zero")
+        .max(
+          paidOutAmount,
+          `You can return at most ${formatCoinsToAmount(paidOutAmount)}`,
+        )
+        .max(walletBalance, "You don't have enough money in your wallet"),
+    ),
+    title: operationTitle,
+  });
+}
+
+export type PayoutForm = z.infer<ReturnType<typeof createPayoutSchema>>;

@@ -8,6 +8,7 @@ import { ClassHeader } from "@/components/class/class-header";
 import { ComingSoon } from "@/components/class/coming-soon";
 import { FundraisersTab } from "@/components/class/fundraisers-tab";
 import { JoinRequestsCard } from "@/components/class/join-requests-card";
+import { TreasurerPanel } from "@/components/class/treasurer-panel";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -58,7 +59,7 @@ export function ClassView({ classId }: { classId: number }) {
       {details.isTreasurer &&
         details.accessCode &&
         details.accessCodeGeneratedAt && (
-          <div className="grid items-start gap-4 lg:grid-cols-2">
+          <TreasurerPanel pendingCount={joinRequests.length}>
             <AccessCodeCard
               classId={details.id}
               code={details.accessCode}
@@ -70,7 +71,7 @@ export function ClassView({ classId }: { classId: number }) {
               requests={joinRequests}
               onChanged={reload}
             />
-          </div>
+          </TreasurerPanel>
         )}
       <Tabs defaultValue="fundraisers" className="gap-4">
         <TabsList className="self-start">

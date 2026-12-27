@@ -15,6 +15,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLock,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -29,7 +30,7 @@ import {
   formatCoinsToInput,
   parseAmountToCoins,
 } from "@/lib/amount";
-import { describeParents } from "@/lib/fundraiser";
+import { describeParents, FUNDRAISER_CHANGED } from "@/lib/fundraiser";
 import { cn } from "@/lib/utils";
 import type { Fundraiser, PayableChild } from "@/types/fundraiser";
 import {
@@ -202,9 +203,8 @@ function PayFormFields({
         return;
       }
       if (error instanceof Response && error.status === 409) {
-        setError("root", {
-          message: `The amount left to pay for ${child?.firstName} has changed. Check it and try again.`,
-        });
+        toast.error(FUNDRAISER_CHANGED);
+        onClose();
         onPaid();
         return;
       }
@@ -226,6 +226,7 @@ function PayFormFields({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      <DialogLock active={isSubmitting} />
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">Who are you paying for?</span>
         <Tabs value={tab} onValueChange={changeTab} className="gap-2">

@@ -1,4 +1,5 @@
 import { useRequest } from "@/hooks/use-request";
+import { uploadFile } from "@/lib/file";
 
 type ImageKind = "avatar" | "logo";
 
@@ -15,14 +16,7 @@ export function useAvatar() {
       size: file.size,
     });
     const { uploadUrl } = await res.json();
-    const uploaded = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-    if (!uploaded.ok) {
-      throw uploaded;
-    }
+    await uploadFile(uploadUrl, file);
     await request("POST", `${ownerPath}/${kind}/uploaded`);
   };
 

@@ -1,5 +1,6 @@
 import { PlusIcon } from "@phosphor-icons/react";
 import Link from "next/link";
+import { DownloadReportButton } from "@/components/download-report-button";
 import { Button } from "@/components/ui/button";
 import type { ClassDetails } from "@/types/class";
 
@@ -23,14 +24,20 @@ export function ClassHeader({ details }: { details: ClassDetails }) {
           {details.school} · {treasurer}
         </p>
       </div>
-      {details.isTreasurer && (
-        <Button asChild className="px-4">
-          <Link href={`/classes/${details.id}/fundraisers/new`}>
-            <PlusIcon />
-            Create fundraiser
-          </Link>
-        </Button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        <DownloadReportButton
+          path={`/classes/${details.id}/report`}
+          label="Download class report"
+        />
+        {details.isTreasurer && (
+          <Button asChild className="px-4">
+            <Link href={`/classes/${details.id}/fundraisers/new`}>
+              <PlusIcon />
+              Create fundraiser
+            </Link>
+          </Button>
+        )}
+      </div>
     </header>
   );
 }

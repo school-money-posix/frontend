@@ -16,8 +16,11 @@ export type Fundraiser = {
   iban: string;
   balance: number;
   closedAt: string | null;
+  isBlocked: boolean;
   isTreasurer: boolean;
 };
+
+export type FundraiserStatus = "open" | "closed" | "blocked";
 
 export type PaymentStatus = "unpaid" | "partial" | "paid";
 
@@ -42,8 +45,35 @@ export type Payment = {
   child: ClassPerson;
   paidBy: ClassPerson;
   amount: number;
+  isClosingRefund: boolean;
   createdAt: string;
 };
+
+export type Payout = {
+  id: number;
+  amount: number;
+  title: string;
+  createdAt: string;
+};
+
+export type Invoice = {
+  id: number;
+  description: string;
+  amount: number;
+  date: string;
+};
+
+export type ClosingRefund = {
+  child: ClassPerson;
+  paidBy: ClassPerson;
+  paidAmount: number;
+  amount: number;
+};
+
+export type HistoryEntry =
+  | { type: "payment"; createdAt: string; payment: Payment }
+  | { type: "payout"; createdAt: string; payout: Payout }
+  | { type: "closing"; createdAt: string; refunds: Payment[] };
 
 export type FundraiserClass = {
   id: number;
