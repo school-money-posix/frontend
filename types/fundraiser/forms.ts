@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { formatCoinsToAmount, parseAmountToCoins } from "@/lib/amount";
-import { amountText } from "@/types/wallet/forms";
+import { amountText, MAX_TRANSFER_TITLE_LENGTH } from "@/types/wallet/forms";
 
 export const MAX_GOAL_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 1000;
@@ -114,3 +114,48 @@ export const invoiceSchema = z.object({
 });
 
 export type InvoiceForm = z.infer<typeof invoiceSchema>;
+
+const operationTitle = z
+  .string()
+  .trim()
+  .min(1, "Enter a title")
+  .max(
+    MAX_TRANSFER_TITLE_LENGTH,
+    `Title must be at most ${MAX_TRANSFER_TITLE_LENGTH} characters`,
+  );
+
+export function createPayoutSchema(balance: number) {
+  return z.object({
+    amount: amountText.pipe(
+      z
+        .number()
+        .min(1, "Amount must be greater than zero")
+        .max(balance, "There isn't enough money in the fundraiser account"),
+    ),
+    title: operationTitle,
+  });
+}
+
+export function createReturnSchema({
+  paidOutAmount,
+  walletBalance,
+}: {
+  paidOutAmount: number;
+  walletBalance: number;
+}) {
+  return z.object({
+    amount: amountText.pipe(
+      z
+        .number()
+        .min(1, "Amount must be greater than zero")
+        .max(
+          paidOutAmount,
+          `You can return at most ${formatCoinsToAmount(paidOutAmount)}`,
+        )
+        .max(walletBalance, "You don't have enough money in your wallet"),
+    ),
+    title: operationTitle,
+  });
+}
+
+export type PayoutForm = z.infer<ReturnType<typeof createPayoutSchema>>;

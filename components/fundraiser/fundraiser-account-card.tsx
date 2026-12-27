@@ -1,14 +1,21 @@
 import { CopyIbanButton } from "@/components/copy-iban-button";
+import { PayoutDialog } from "@/components/fundraiser/payout-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatCoinsToAmount, formatCoinsToSignedAmount } from "@/lib/amount";
 import { formatIban } from "@/lib/iban";
-import type { Fundraiser } from "@/types/fundraiser";
+import type { Fundraiser, Invoice } from "@/types/fundraiser";
 
 export function FundraiserAccountCard({
   fundraiser,
+  lastInvoice,
+  canPayOut,
+  onChanged,
 }: {
   fundraiser: Fundraiser;
+  lastInvoice?: Invoice;
+  canPayOut: boolean;
+  onChanged: () => void;
 }) {
   return (
     <Card className="gap-4 px-6">
@@ -42,6 +49,13 @@ export function FundraiserAccountCard({
           </dd>
         </div>
       </dl>
+      {canPayOut && (
+        <PayoutDialog
+          fundraiser={fundraiser}
+          lastInvoice={lastInvoice}
+          onChanged={onChanged}
+        />
+      )}
     </Card>
   );
 }

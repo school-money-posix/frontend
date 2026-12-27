@@ -92,7 +92,12 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
         </div>
         <div className="flex flex-col gap-6 max-xl:order-first">
           {fundraiser.isTreasurer && (
-            <FundraiserAccountCard fundraiser={fundraiser} />
+            <FundraiserAccountCard
+              fundraiser={fundraiser}
+              lastInvoice={invoices[0]}
+              canPayOut={isOpen}
+              onChanged={afterChange}
+            />
           )}
           <ProgressCard
             fundraiser={fundraiser}
