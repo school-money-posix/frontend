@@ -55,6 +55,13 @@ export type Payout = {
   createdAt: string;
 };
 
+export type Invoice = {
+  id: number;
+  description: string;
+  amount: number;
+  date: string;
+};
+
 export type HistoryEntry =
   | { type: "payment"; createdAt: string; payment: Payment }
   | { type: "payout"; createdAt: string; payout: Payout };

@@ -6,6 +6,7 @@ import { ChildrenPaymentsCard } from "@/components/fundraiser/children-payments-
 import { DescriptionCard } from "@/components/fundraiser/description-card";
 import { FundraiserAccountCard } from "@/components/fundraiser/fundraiser-account-card";
 import { FundraiserHeader } from "@/components/fundraiser/fundraiser-header";
+import { InvoicesCard } from "@/components/fundraiser/invoices-card";
 import { PayDialog } from "@/components/fundraiser/pay-dialog";
 import { PaymentHistoryCard } from "@/components/fundraiser/payment-history-card";
 import { ProgressCard } from "@/components/fundraiser/progress-card";
@@ -39,7 +40,7 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
       </p>
     );
   }
-  const { fundraiser, payments, payouts, classChildren } = state.data;
+  const { fundraiser, payments, payouts, invoices, classChildren } = state.data;
   const status = getFundraiserStatus(fundraiser);
   const isOpen = status === "open";
   const parentsByChild = new Map(
@@ -98,6 +99,7 @@ export function FundraiserView({ fundraiserId }: { fundraiserId: number }) {
             items={items}
             paidByMe={sumPaidByUser(payments, user.id)}
           />
+          <InvoicesCard fundraiserId={fundraiser.id} invoices={invoices} />
         </div>
       </div>
       <PayDialog

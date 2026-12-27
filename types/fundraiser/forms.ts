@@ -6,6 +6,12 @@ export const MAX_GOAL_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 1000;
 export const MAX_AMOUNT_PER_CHILD_COINS = 10_000_000;
 
+export const INVOICE_EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+};
+
 export const fundraiserSchema = z
   .object({
     goal: z
