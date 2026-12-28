@@ -1,3 +1,6 @@
+import { BlockUserDialog } from "@/components/admin/block-user-dialog";
+import { UnblockUserDialog } from "@/components/admin/unblock-user-dialog";
+import { UserDetailsDialog } from "@/components/admin/user-details-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -6,10 +9,10 @@ import type { AdminUser } from "@/types/admin";
 
 export function UserRow({
   user,
-  actions,
+  onChanged,
 }: {
   user: AdminUser;
-  actions?: React.ReactNode;
+  onChanged: () => void;
 }) {
   const roleBadge =
     user.role === "treasurer" ? (
@@ -56,7 +59,18 @@ export function UserRow({
       </TableCell>
       <TableCell className="max-md:hidden">{statusBadge}</TableCell>
       <TableCell className="pr-4">
-        <div className="flex items-center justify-end gap-2">{actions}</div>
+        <div className="flex items-center justify-end gap-2 max-md:flex-col max-md:items-end">
+          <UserDetailsDialog user={user} />
+          {user.block ? (
+            <UnblockUserDialog
+              user={user}
+              block={user.block}
+              onChanged={onChanged}
+            />
+          ) : (
+            <BlockUserDialog user={user} onChanged={onChanged} />
+          )}
+        </div>
       </TableCell>
     </TableRow>
   );

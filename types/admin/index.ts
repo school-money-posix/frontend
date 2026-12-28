@@ -4,8 +4,6 @@ export type AdminUserRole = "treasurer" | "parent";
 
 export type AdminUserStatus = "active" | "blocked";
 
-export type AdminUserFilter = "all" | AdminUserStatus;
-
 export type CurrentBlock = {
   blockedAt: string;
   reason: string;
@@ -21,8 +19,8 @@ export type AdminUser = Person & {
   block: CurrentBlock | null;
 };
 
-export type AdminUserPage = {
-  items: AdminUser[];
+export type AdminPage<Item> = {
+  items: Item[];
   total: number;
 };
 
