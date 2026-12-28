@@ -1,12 +1,7 @@
 import { useCallback } from "react";
 import { useUser } from "@/contexts/userContext";
 
-export const ACCOUNT_BLOCKED = "account is blocked";
-
-export async function isAccountBlocked(res: Response) {
-  if (res.status !== 403) {
-    return false;
-  }
+async function hasError(res: Response, error: string) {
   const body: unknown = await res
     .clone()
     .json()
@@ -15,8 +10,16 @@ export async function isAccountBlocked(res: Response) {
     typeof body === "object" &&
     body !== null &&
     "error" in body &&
-    body.error === ACCOUNT_BLOCKED
+    body.error === error
   );
+}
+
+export async function isAccountBlocked(res: Response) {
+  return res.status === 403 && hasError(res, "account is blocked");
+}
+
+export async function isClassBlocked(res: Response) {
+  return res.status === 409 && hasError(res, "class is blocked");
 }
 
 export function useRequest() {

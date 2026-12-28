@@ -57,6 +57,7 @@ export function ClassView({ classId }: { classId: number }) {
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
       <ClassHeader details={details} />
       {details.isTreasurer &&
+        !details.isBlocked &&
         details.accessCode &&
         details.accessCodeGeneratedAt && (
           <TreasurerPanel pendingCount={joinRequests.length}>

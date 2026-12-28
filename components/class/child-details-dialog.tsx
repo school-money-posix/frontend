@@ -73,6 +73,7 @@ function ChildDetails({
 }) {
   const canDownloadReport =
     classDetails.isTreasurer || child.parents.some(({ id }) => id === userId);
+  const canRemove = classDetails.isTreasurer && !classDetails.isBlocked;
   const payments =
     fundraisers?.status === "ready"
       ? fundraisers.fundraisers.flatMap((fundraiser) => {
@@ -167,10 +168,8 @@ function ChildDetails({
           </ul>
         )}
       </section>
-      <DialogFooter
-        className={cn(classDetails.isTreasurer && "sm:justify-between")}
-      >
-        {classDetails.isTreasurer && (
+      <DialogFooter className={cn(canRemove && "sm:justify-between")}>
+        {canRemove && (
           <RemoveChildDialog
             classId={classDetails.id}
             classTitle={classDetails.name}
