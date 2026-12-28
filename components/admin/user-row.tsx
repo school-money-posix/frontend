@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/admin/status-badge";
 import { UserBlockDialog } from "@/components/admin/user-block-dialog";
 import { UserDetailsDialog } from "@/components/admin/user-details-dialog";
 import { UserAvatar } from "@/components/user-avatar";
@@ -19,12 +20,7 @@ export function UserRow({
     ) : (
       <Badge variant="outline">Parent</Badge>
     );
-  const statusBadge =
-    user.status === "blocked" ? (
-      <Badge variant="destructive">Blocked</Badge>
-    ) : (
-      <Badge variant="success">Active</Badge>
-    );
+  const statusBadge = <StatusBadge status={user.status} />;
 
   return (
     <TableRow>

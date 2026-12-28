@@ -17,6 +17,7 @@ export function AdminList<Item>({
   path,
   title,
   description,
+  action,
   noun,
   searchPlaceholder,
   filters,
@@ -26,6 +27,7 @@ export function AdminList<Item>({
   path: string;
   title: string;
   description: string;
+  action?: React.ReactNode;
   noun: { one: string; many: string };
   searchPlaceholder: string;
   filters: { value: string; label: string }[];
@@ -48,9 +50,12 @@ export function AdminList<Item>({
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+        {action}
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchInput

@@ -1,4 +1,5 @@
 import { ArrowCounterClockwiseIcon, ProhibitIcon } from "@phosphor-icons/react";
+import { StatusBadge } from "@/components/admin/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,11 +78,7 @@ function UserDetails({ id }: { id: number }) {
             ) : (
               <Badge variant="outline">Parent</Badge>
             )}
-            {details.status === "blocked" ? (
-              <Badge variant="destructive">Blocked</Badge>
-            ) : (
-              <Badge variant="success">Active</Badge>
-            )}
+            <StatusBadge status={details.status} />
             <span className="text-xs text-muted-foreground">
               Registered {formatDate(details.registeredAt)}
             </span>
