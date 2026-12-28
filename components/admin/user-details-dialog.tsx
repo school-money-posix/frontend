@@ -13,7 +13,6 @@ import {
 import { UserAvatar } from "@/components/user-avatar";
 import { useResource } from "@/hooks/use-resource";
 import { formatDate, formatDateTime } from "@/lib/date";
-import { cn } from "@/lib/utils";
 import type {
   AdminName,
   AdminUser,
@@ -31,7 +30,7 @@ export function UserDetailsDialog({ user }: { user: AdminUser }) {
           Details
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100svh-2rem)] grid-rows-[auto_minmax(0,1fr)] sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-base">User details</DialogTitle>
           <DialogDescription className="sr-only">
@@ -62,7 +61,7 @@ function UserDetails({ id }: { id: number }) {
 
   const details = loaded.data;
   return (
-    <div className="flex min-h-0 flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <UserAvatar person={details} size="lg" />
         <div className="flex min-w-0 flex-col gap-1">
@@ -108,7 +107,7 @@ function UserDetails({ id }: { id: number }) {
         {details.children.map((child) => (
           <li
             key={child.id}
-            className="flex items-center justify-between gap-3"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
           >
             <div className="flex min-w-0 items-center gap-2">
               <UserAvatar person={child} size="sm" />
@@ -117,14 +116,14 @@ function UserDetails({ id }: { id: number }) {
               </span>
             </div>
             {child.class ? (
-              <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
-                Class {child.class.name}
+              <span className="flex min-w-0 flex-wrap items-center gap-2 text-muted-foreground">
+                <span className="wrap-anywhere">Class {child.class.name}</span>
                 {child.class.status === "pending" && (
                   <Badge variant="warning">Awaiting approval</Badge>
                 )}
               </span>
             ) : (
-              <span className="shrink-0 text-muted-foreground">No class</span>
+              <span className="text-muted-foreground">No class</span>
             )}
           </li>
         ))}
@@ -133,7 +132,6 @@ function UserDetails({ id }: { id: number }) {
         title="Block history"
         isEmpty={details.blocks.length === 0}
         empty="Never blocked"
-        isScrollable
       >
         {details.blocks.map((block) => (
           <BlockItem key={block.id} block={block} />
@@ -147,34 +145,20 @@ function Section({
   title,
   isEmpty,
   empty,
-  isScrollable = false,
   children,
 }: {
   title: string;
   isEmpty: boolean;
   empty: string;
-  isScrollable?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        "flex flex-col gap-2",
-        isScrollable ? "min-h-0 flex-1" : "shrink-0",
-      )}
-    >
+    <section className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{title}</h3>
       {isEmpty ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <ul
-          className={cn(
-            "flex flex-col gap-2 text-sm",
-            isScrollable && "min-h-0 overflow-y-auto",
-          )}
-        >
-          {children}
-        </ul>
+        <ul className="flex flex-col gap-2 text-sm">{children}</ul>
       )}
     </section>
   );
@@ -186,7 +170,7 @@ function adminName(admin: AdminName) {
 
 function BlockItem({ block }: { block: BlockRecord }) {
   return (
-    <li className="flex shrink-0 flex-col gap-2 rounded-lg border p-3">
+    <li className="flex flex-col gap-2 rounded-lg border p-3">
       {block.unblockedAt && (
         <div className="flex flex-col gap-1 border-b pb-2">
           <span className="flex items-center gap-2 font-medium text-primary">
