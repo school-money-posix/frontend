@@ -25,10 +25,10 @@ export function ClassesView() {
       ]}
       columns={[
         { label: "Class" },
-        { label: "Treasurer", className: "w-1/4 max-md:hidden" },
-        { label: "Children", className: "max-lg:hidden" },
-        { label: "Active fundraisers", className: "max-lg:hidden" },
-        { label: "Status", className: "max-md:hidden" },
+        { label: "Treasurer", className: "w-1/4 max-lg:hidden" },
+        { label: "Children", className: "max-xl:hidden" },
+        { label: "Active fundraisers", className: "max-xl:hidden" },
+        { label: "Status", className: "max-lg:hidden" },
         { label: "Actions" },
       ]}
       renderRow={(schoolClass, reload) => (
