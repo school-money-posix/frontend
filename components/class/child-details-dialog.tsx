@@ -29,14 +29,14 @@ export function ChildDetailsDialog({
   fundraisers,
   userId,
   onClose,
-  onRemoved,
+  onChanged,
 }: {
   child: ClassChild | null;
   classDetails: ClassDetails;
   fundraisers: ClassFundraisers | undefined;
   userId: number;
   onClose: () => void;
-  onRemoved: () => void;
+  onChanged: () => void;
 }) {
   return (
     <Dialog open={child !== null} onOpenChange={(open) => !open && onClose()}>
@@ -48,7 +48,7 @@ export function ChildDetailsDialog({
             fundraisers={fundraisers}
             userId={userId}
             onClose={onClose}
-            onRemoved={onRemoved}
+            onChanged={onChanged}
           />
         )}
       </DialogContent>
@@ -62,14 +62,14 @@ function ChildDetails({
   fundraisers,
   userId,
   onClose,
-  onRemoved,
+  onChanged,
 }: {
   child: ClassChild;
   classDetails: ClassDetails;
   fundraisers: ClassFundraisers | undefined;
   userId: number;
   onClose: () => void;
-  onRemoved: () => void;
+  onChanged: () => void;
 }) {
   const canDownloadReport =
     classDetails.isTreasurer || child.parents.some(({ id }) => id === userId);
@@ -180,7 +180,7 @@ function ChildDetails({
                 Remove from class
               </Button>
             }
-            onRemoved={onRemoved}
+            onChanged={onChanged}
           />
         )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row">

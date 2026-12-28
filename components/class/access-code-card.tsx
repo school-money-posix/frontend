@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useRequest } from "@/hooks/use-request";
+import { CLASS_BLOCKED } from "@/lib/class";
 import { formatDate } from "@/lib/date";
 
 export function AccessCodeCard({
@@ -83,9 +84,15 @@ function NewCodeDialog({
     setHasError(false);
     try {
       await request("POST", `/classes/${classId}/access-code`);
-    } catch {
-      setHasError(true);
+    } catch (error) {
       setIsWorking(false);
+      if (error instanceof Response && error.status === 409) {
+        toast.error(CLASS_BLOCKED);
+        setIsOpen(false);
+        onChanged();
+        return;
+      }
+      setHasError(true);
       return;
     }
     toast.success("New access code generated");

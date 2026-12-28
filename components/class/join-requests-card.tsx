@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { UserAvatar } from "@/components/user-avatar";
 import { useRequest } from "@/hooks/use-request";
+import { CLASS_BLOCKED } from "@/lib/class";
 import { formatDate } from "@/lib/date";
 import type { JoinRequest } from "@/types/class";
 
@@ -36,7 +37,12 @@ export function JoinRequestsCard({
           : "Request rejected",
       );
       onChanged();
-    } catch {
+    } catch (error) {
+      if (error instanceof Response && error.status === 409) {
+        toast.error(CLASS_BLOCKED);
+        onChanged();
+        return;
+      }
       toast.error("Something went wrong. Please try again.");
     } finally {
       setBusyChildId(null);

@@ -111,7 +111,7 @@ export function ChildrenTab({
                           classId={classDetails.id}
                           classTitle={classDetails.name}
                           child={child}
-                          onRemoved={onChanged}
+                          onChanged={onChanged}
                         />
                       )}
                     </div>
@@ -147,7 +147,7 @@ export function ChildrenTab({
         fundraisers={fundraisers}
         userId={userId}
         onClose={() => setSelected(null)}
-        onRemoved={() => {
+        onChanged={() => {
           setSelected(null);
           onChanged();
         }}
