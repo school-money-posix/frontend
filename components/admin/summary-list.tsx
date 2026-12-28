@@ -1,4 +1,4 @@
-export function UserSummary({
+export function SummaryList({
   rows,
 }: {
   rows: { label: string; value: string }[];

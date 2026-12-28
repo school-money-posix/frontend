@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ShieldWarningIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ export function ReasonForm({
   onClose,
 }: {
   label: string;
-  notice?: React.ReactNode;
+  notice?: string;
   submitLabel: string;
   submitIcon: React.ReactNode;
   submitVariant?: React.ComponentProps<typeof Button>["variant"];
@@ -63,7 +64,7 @@ export function ReasonForm({
           rows={3}
           aria-invalid={!!errors.reason}
           aria-describedby={errors.reason ? errorId : undefined}
-          className="min-h-20 shadow-none"
+          className="min-h-20 wrap-anywhere shadow-none"
           {...register("reason")}
         />
         {errors.reason && (
@@ -72,7 +73,12 @@ export function ReasonForm({
           </p>
         )}
       </div>
-      {notice}
+      {notice && (
+        <p className="flex gap-2 rounded-lg bg-warning p-3 text-sm text-warning-foreground">
+          <ShieldWarningIcon className="mt-0.5 size-4 shrink-0" />
+          <span className="wrap-anywhere">{notice}</span>
+        </p>
+      )}
       {errors.root && (
         <p role="alert" className="text-sm text-destructive">
           {errors.root.message}

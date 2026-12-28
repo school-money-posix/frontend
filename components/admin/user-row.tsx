@@ -1,5 +1,4 @@
-import { BlockUserDialog } from "@/components/admin/block-user-dialog";
-import { UnblockUserDialog } from "@/components/admin/unblock-user-dialog";
+import { UserBlockDialog } from "@/components/admin/user-block-dialog";
 import { UserDetailsDialog } from "@/components/admin/user-details-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -61,15 +60,7 @@ export function UserRow({
       <TableCell className="pr-4">
         <div className="flex items-center justify-end gap-2 max-md:flex-col max-md:items-end">
           <UserDetailsDialog user={user} />
-          {user.block ? (
-            <UnblockUserDialog
-              user={user}
-              block={user.block}
-              onChanged={onChanged}
-            />
-          ) : (
-            <BlockUserDialog user={user} onChanged={onChanged} />
-          )}
+          <UserBlockDialog user={user} onChanged={onChanged} />
         </div>
       </TableCell>
     </TableRow>
