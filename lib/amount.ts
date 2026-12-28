@@ -11,12 +11,21 @@ const signedAmountFormat = new Intl.NumberFormat("pl-PL", {
   signDisplay: "exceptZero",
 });
 
+const plainAmountFormat = new Intl.NumberFormat("pl-PL", {
+  minimumFractionDigits: 2,
+  useGrouping: "always",
+});
+
 export function formatCoinsToAmount(coins: number) {
   return amountFormat.format(coins / 100);
 }
 
 export function formatCoinsToSignedAmount(coins: number) {
   return signedAmountFormat.format(coins / 100);
+}
+
+export function formatCollectedAmount(collected: number, target: number) {
+  return `${plainAmountFormat.format(collected / 100)} / ${formatCoinsToAmount(target)}`;
 }
 
 export function parseAmountToCoins(value: string) {

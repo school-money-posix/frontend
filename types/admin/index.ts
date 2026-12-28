@@ -1,4 +1,5 @@
 import type { ClassPerson } from "@/types/class";
+import type { FundraiserStatus } from "@/types/fundraiser";
 import type { Person } from "@/types/user";
 
 export type AdminUserRole = "treasurer" | "parent";
@@ -30,6 +31,18 @@ export type AdminClass = {
   childrenCount: number;
   activeFundraisersCount: number;
   status: AdminStatus;
+  block: CurrentBlock | null;
+};
+
+export type AdminFundraiser = {
+  id: number;
+  goal: string;
+  class: { id: number; name: string; school: string };
+  treasurer: AdminTreasurer;
+  collectedAmount: number;
+  targetAmount: number;
+  endDate: string;
+  status: FundraiserStatus;
   block: CurrentBlock | null;
 };
 
