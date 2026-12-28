@@ -18,10 +18,10 @@ export function UsersView() {
       ]}
       columns={[
         { label: "User" },
-        { label: "Role", className: "max-md:hidden" },
-        { label: "Classes", className: "max-lg:hidden" },
-        { label: "Registered", className: "max-lg:hidden" },
-        { label: "Status", className: "max-md:hidden" },
+        { label: "Role", className: "max-lg:hidden" },
+        { label: "Classes", className: "max-xl:hidden" },
+        { label: "Registered", className: "max-xl:hidden" },
+        { label: "Status", className: "max-lg:hidden" },
         { label: "Actions" },
       ]}
       renderRow={(user, reload) => (

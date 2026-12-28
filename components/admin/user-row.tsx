@@ -34,27 +34,27 @@ export function UserRow({
             <span className="text-xs text-muted-foreground wrap-anywhere">
               {user.email}
             </span>
-            <div className="mt-1 flex flex-wrap items-center gap-2 md:hidden">
+            <div className="mt-1 flex flex-wrap items-center gap-2 lg:hidden">
               {roleBadge}
               {statusBadge}
             </div>
           </div>
         </div>
       </TableCell>
-      <TableCell className="max-md:hidden">{roleBadge}</TableCell>
-      <TableCell className="whitespace-normal max-lg:hidden">
+      <TableCell className="max-lg:hidden">{roleBadge}</TableCell>
+      <TableCell className="whitespace-normal max-xl:hidden">
         {user.classes.length > 0 ? (
           user.classes.join(", ")
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
       </TableCell>
-      <TableCell className="text-muted-foreground max-lg:hidden">
+      <TableCell className="text-muted-foreground max-xl:hidden">
         {formatDate(user.registeredAt)}
       </TableCell>
-      <TableCell className="max-md:hidden">{statusBadge}</TableCell>
+      <TableCell className="max-lg:hidden">{statusBadge}</TableCell>
       <TableCell className="pr-4">
-        <div className="flex items-center justify-end gap-2 max-md:flex-col max-md:items-end">
+        <div className="flex items-center justify-end gap-2 max-lg:flex-col max-lg:items-end">
           <UserDetailsDialog user={user} />
           <UserBlockDialog user={user} onChanged={onChanged} />
         </div>
