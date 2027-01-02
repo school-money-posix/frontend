@@ -51,7 +51,7 @@ function ClassList({ items }: { items: ClassSummary[] }) {
   }
 
   return (
-    <ul className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <li key={item.id} className="flex flex-col">
           <ClassCard item={item} />

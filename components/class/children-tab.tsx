@@ -35,7 +35,7 @@ export function ChildrenTab({
 }) {
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<ClassChild | null>(null);
-  const { isTreasurer } = classDetails;
+  const { isTreasurer, isBlocked } = classDetails;
 
   if (items.length === 0) {
     return (
@@ -106,12 +106,14 @@ export function ChildrenTab({
                       >
                         Details
                       </Button>
-                      <RemoveChildDialog
-                        classId={classDetails.id}
-                        classTitle={classDetails.name}
-                        child={child}
-                        onRemoved={onChanged}
-                      />
+                      {!isBlocked && (
+                        <RemoveChildDialog
+                          classId={classDetails.id}
+                          classTitle={classDetails.name}
+                          child={child}
+                          onChanged={onChanged}
+                        />
+                      )}
                     </div>
                   ) : (
                     <Button
@@ -145,7 +147,7 @@ export function ChildrenTab({
         fundraisers={fundraisers}
         userId={userId}
         onClose={() => setSelected(null)}
-        onRemoved={() => {
+        onChanged={() => {
           setSelected(null);
           onChanged();
         }}

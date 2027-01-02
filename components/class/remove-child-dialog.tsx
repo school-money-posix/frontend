@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useRequest } from "@/hooks/use-request";
+import { CLASS_BLOCKED } from "@/lib/class";
 import type { ClassChild } from "@/types/class";
 
 export function RemoveChildDialog({
@@ -20,13 +21,13 @@ export function RemoveChildDialog({
   classTitle,
   child,
   trigger,
-  onRemoved,
+  onChanged,
 }: {
   classId: number;
   classTitle: string;
   child: ClassChild;
   trigger?: React.ReactNode;
-  onRemoved: () => void;
+  onChanged: () => void;
 }) {
   const request = useRequest();
   const [isOpen, setIsOpen] = useState(false);
@@ -38,15 +39,21 @@ export function RemoveChildDialog({
     setHasError(false);
     try {
       await request("DELETE", `/classes/${classId}/children/${child.id}`);
-    } catch {
-      setHasError(true);
+    } catch (error) {
       setIsRemoving(false);
+      if (error instanceof Response && error.status === 409) {
+        toast.error(CLASS_BLOCKED);
+        setIsOpen(false);
+        onChanged();
+        return;
+      }
+      setHasError(true);
       return;
     }
     toast.success(`${child.firstName} was removed from the class`);
     setIsRemoving(false);
     setIsOpen(false);
-    onRemoved();
+    onChanged();
   };
 
   return (

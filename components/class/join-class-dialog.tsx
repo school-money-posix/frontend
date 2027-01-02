@@ -26,7 +26,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useChildren } from "@/hooks/use-children";
-import { useRequest } from "@/hooks/use-request";
+import { isClassBlocked, useRequest } from "@/hooks/use-request";
 import type { Child } from "@/types/child";
 import { joinClassSchema, type JoinClassForm } from "@/types/class/forms";
 
@@ -138,6 +138,10 @@ function JoinClassForm({
       const status = error instanceof Response ? error.status : null;
       if (status === 404) {
         setError("accessCode", { message: "No class has this access code" });
+      } else if (error instanceof Response && (await isClassBlocked(error))) {
+        setError("accessCode", {
+          message: "This class is blocked, so you can't join it",
+        });
       } else if (status === 409) {
         setError("root", {
           message:

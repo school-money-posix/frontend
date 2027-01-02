@@ -32,10 +32,13 @@ export function ClassCard({ item }: { item: ClassSummary }) {
           </div>
           <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" />
         </div>
-        {item.isTreasurer && <Badge>You are the treasurer</Badge>}
-        {isAwaitingApproval && (
-          <Badge variant="warning">Awaiting approval</Badge>
-        )}
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          {item.isTreasurer && <Badge>You are the treasurer</Badge>}
+          {isAwaitingApproval && (
+            <Badge variant="warning">Awaiting approval</Badge>
+          )}
+          {item.isBlocked && <Badge variant="destructive">Blocked</Badge>}
+        </div>
         <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
           {item.myChildren.length > 0 ? (
             <div className="flex min-w-0 items-center gap-2">

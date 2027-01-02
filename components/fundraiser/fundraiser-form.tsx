@@ -18,7 +18,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAvatar } from "@/hooks/use-avatar";
 import { useRequest } from "@/hooks/use-request";
 import { parseAmountToCoins, formatCoinsToInput } from "@/lib/amount";
+import { CLASS_BLOCKED } from "@/lib/class";
 import { getTodayIsoDate } from "@/lib/date";
+import { FUNDRAISER_CHANGED } from "@/lib/fundraiser";
 import { logoSchema, type AvatarChange } from "@/types/avatar/forms";
 import type { Fundraiser } from "@/types/fundraiser";
 import {
@@ -98,7 +100,12 @@ export function FundraiserForm({
     let fundraiserId: number;
     try {
       fundraiserId = await saveDetails(values);
-    } catch {
+    } catch (error) {
+      if (error instanceof Response && error.status === 409) {
+        toast.error(fundraiser ? FUNDRAISER_CHANGED : CLASS_BLOCKED);
+        router.push(returnPath);
+        return;
+      }
       setError("root", { message: "Something went wrong. Please try again." });
       return;
     }

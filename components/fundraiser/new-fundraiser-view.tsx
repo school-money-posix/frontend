@@ -1,6 +1,6 @@
 "use client";
 
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FundraiserForm } from "@/components/fundraiser/fundraiser-form";
 import { FundraiserPageHeader } from "@/components/fundraiser/fundraiser-page-header";
 import { LoadingScreen } from "@/components/loading-screen";
@@ -24,9 +24,12 @@ export function NewFundraiserView({ classId }: { classId: number }) {
       </p>
     );
   }
-  const { name, childrenCount, isTreasurer } = loaded.data;
+  const { name, childrenCount, isBlocked, isTreasurer } = loaded.data;
   if (!isTreasurer) {
     return <OnlyTreasurer />;
+  }
+  if (isBlocked) {
+    redirect(`/classes/${classId}`);
   }
 
   return (

@@ -7,6 +7,7 @@ export type ClassDetails = {
   name: string;
   school: string;
   requiresApproval: boolean;
+  isBlocked: boolean;
   isTreasurer: boolean;
   treasurer: ClassPerson;
   childrenCount: number;

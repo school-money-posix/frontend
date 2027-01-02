@@ -48,7 +48,7 @@ export function ClassView({ classId }: { classId: number }) {
       .map(({ id }) => id),
   );
 
-  const changeChildren = () => {
+  const reloadAll = () => {
     reload();
     reloadFundraisers();
   };
@@ -57,6 +57,7 @@ export function ClassView({ classId }: { classId: number }) {
     <main className="flex flex-1 flex-col gap-6 p-4 md:px-10 md:py-8">
       <ClassHeader details={details} />
       {details.isTreasurer &&
+        !details.isBlocked &&
         details.accessCode &&
         details.accessCodeGeneratedAt && (
           <TreasurerPanel pendingCount={joinRequests.length}>
@@ -64,12 +65,12 @@ export function ClassView({ classId }: { classId: number }) {
               classId={details.id}
               code={details.accessCode}
               generatedAt={details.accessCodeGeneratedAt}
-              onChanged={reload}
+              onChanged={reloadAll}
             />
             <JoinRequestsCard
               classId={details.id}
               requests={joinRequests}
-              onChanged={reload}
+              onChanged={reloadAll}
             />
           </TreasurerPanel>
         )}
@@ -119,7 +120,7 @@ export function ClassView({ classId }: { classId: number }) {
             classDetails={details}
             fundraisers={fundraisers}
             userId={user.id}
-            onChanged={changeChildren}
+            onChanged={reloadAll}
           />
         </TabsContent>
       </Tabs>

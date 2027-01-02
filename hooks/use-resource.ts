@@ -7,7 +7,7 @@ type Loaded<T> = {
   status: "ok" | "not-found" | "error";
 };
 
-export function useResource<T>(path: string) {
+export function useResource<T>(path: string, refreshKey = 0) {
   const request = useRequest();
   const [loaded, setLoaded] = useState<Loaded<T>>();
 
@@ -29,7 +29,7 @@ export function useResource<T>(path: string) {
     return () => {
       isCurrent = false;
     };
-  }, [request, path]);
+  }, [request, path, refreshKey]);
 
   return loaded?.path === path ? loaded : undefined;
 }

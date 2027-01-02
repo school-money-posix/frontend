@@ -79,5 +79,6 @@ export type FundraiserClass = {
   id: number;
   name: string;
   childrenCount: number;
+  isBlocked: boolean;
   isTreasurer: boolean;
 };

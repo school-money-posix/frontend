@@ -1,3 +1,6 @@
+import { StatusBadge } from "@/components/admin/status-badge";
+import { UserBlockDialog } from "@/components/admin/user-block-dialog";
+import { UserDetailsDialog } from "@/components/admin/user-details-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -6,10 +9,10 @@ import type { AdminUser } from "@/types/admin";
 
 export function UserRow({
   user,
-  actions,
+  onChanged,
 }: {
   user: AdminUser;
-  actions?: React.ReactNode;
+  onChanged: () => void;
 }) {
   const roleBadge =
     user.role === "treasurer" ? (
@@ -17,12 +20,7 @@ export function UserRow({
     ) : (
       <Badge variant="outline">Parent</Badge>
     );
-  const statusBadge =
-    user.status === "blocked" ? (
-      <Badge variant="destructive">Blocked</Badge>
-    ) : (
-      <Badge variant="success">Active</Badge>
-    );
+  const statusBadge = <StatusBadge status={user.status} />;
 
   return (
     <TableRow>
@@ -36,27 +34,30 @@ export function UserRow({
             <span className="text-xs text-muted-foreground wrap-anywhere">
               {user.email}
             </span>
-            <div className="mt-1 flex flex-wrap items-center gap-2 md:hidden">
+            <div className="mt-1 flex flex-wrap items-center gap-2 lg:hidden">
               {roleBadge}
               {statusBadge}
             </div>
           </div>
         </div>
       </TableCell>
-      <TableCell className="max-md:hidden">{roleBadge}</TableCell>
-      <TableCell className="whitespace-normal max-lg:hidden">
+      <TableCell className="max-lg:hidden">{roleBadge}</TableCell>
+      <TableCell className="whitespace-normal max-xl:hidden">
         {user.classes.length > 0 ? (
           user.classes.join(", ")
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
       </TableCell>
-      <TableCell className="text-muted-foreground max-lg:hidden">
+      <TableCell className="text-muted-foreground max-xl:hidden">
         {formatDate(user.registeredAt)}
       </TableCell>
-      <TableCell className="max-md:hidden">{statusBadge}</TableCell>
+      <TableCell className="max-lg:hidden">{statusBadge}</TableCell>
       <TableCell className="pr-4">
-        <div className="flex items-center justify-end gap-2">{actions}</div>
+        <div className="flex items-center justify-end gap-2 max-lg:flex-col max-lg:items-end">
+          <UserDetailsDialog user={user} />
+          <UserBlockDialog user={user} onChanged={onChanged} />
+        </div>
       </TableCell>
     </TableRow>
   );
